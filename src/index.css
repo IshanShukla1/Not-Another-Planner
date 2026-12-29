@@ -480,8 +480,25 @@ textarea:focus-visible {
   }
 }
 
-/* Mobile-readiness foundations (v2.0.0 Android / touch transition) */
-@media (max-width: 639px) {
+/* Recessed non-frosted content well for inner sub-panels (avoids glass-on-glass muddiness) */
+.nap-surface-well {
+  background-color: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+/* Dedicated mobile bottom navigation chrome (< 768px) */
+.nap-mobile-nav {
+  background-color: var(--nap-header-bg);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* Mobile-readiness foundations (v1.4.0 complete responsiveness / v1.5.0 Android) */
+@media (max-width: 767px) {
   .nap-card {
     border-radius: 14px;
   }
@@ -491,11 +508,6 @@ textarea:focus-visible {
   }
 
   main {
-    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
-  }
-
-  /* Comfortable touch targets on narrow screens */
-  button:not([aria-label^="Set water"]):not([aria-label^="Set "]):not([aria-label^="Go to step"]) {
-    min-height: 32px;
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
 }

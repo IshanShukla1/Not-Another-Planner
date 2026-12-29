@@ -182,7 +182,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   type="button"
                   aria-label={`Toggle habit ${habit.title}`}
                   onClick={() => void toggleCompletion(habit.id, todayKey)}
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
+                  className={`flex h-5 w-5 min-h-[20px] min-w-[20px] shrink-0 aspect-square items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
                     done
                       ? 'nap-check-pop border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.65)]'
                       : 'border-white/30 hover:border-[var(--nap-accent-bright)]'

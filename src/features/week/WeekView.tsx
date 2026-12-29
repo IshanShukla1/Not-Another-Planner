@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
+  Plus,
   RefreshCw,
   TrendingUp,
 } from 'lucide-react';
@@ -178,6 +179,7 @@ function DroppableSlot({
 export function WeekView({ settings }: WeekViewProps) {
   const todayKey = getTodayKey();
   const [anchorDate, setAnchorDate] = useState(todayKey);
+  const [mobileDay, setMobileDay] = useState(todayKey);
   const [quickInput, setQuickInput] = useState('');
   const [showEarlier, setShowEarlier] = useState(false);
   const [showLater, setShowLater] = useState(false);
@@ -442,8 +444,133 @@ export function WeekView({ settings }: WeekViewProps) {
           </div>
         </div>
 
-        {/* Scrollable 7-Day Grid */}
-        <div className="overflow-x-auto">
+        {/* Mobile Day Strip + Agenda View (< md) — zero forced horizontal scrolling or drag-only reschedule */}
+        <div className="md:hidden p-3 space-y-3">
+          <div className="grid grid-cols-7 gap-1">
+            {weekKeys.map((dk) => {
+              const isToday = dk === todayKey;
+              const isSelected = weekKeys.includes(mobileDay) ? dk === mobileDay : dk === anchorDate;
+              const dayEventCount = (data?.events ?? []).filter((ev) => isEventOnDate(ev, dk)).length;
+              return (
+                <button
+                  key={`m_${dk}`}
+                  type="button"
+                  onClick={() => setMobileDay(dk)}
+                  className={`flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-[var(--nap-accent-bright)]/70 bg-[var(--nap-accent)]/22 text-[var(--nap-text-main)]'
+                      : isToday
+                        ? 'border-[var(--nap-accent-bright)]/35 bg-white/[0.04] text-[var(--nap-accent-bright)]'
+                        : 'border-white/10 bg-black/25 text-[var(--nap-text-secondary)]'
+                  }`}
+                >
+                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                    {getDayShort(dk).slice(0, 1)}
+                  </span>
+                  <span className="font-display text-lg font-bold leading-none mt-0.5 tabular-nums">
+                    {getDayNumber(dk)}
+                  </span>
+                  <span
+                    className={`mt-1 h-1 w-1 rounded-full ${
+                      dayEventCount > 0 ? 'bg-[var(--nap-accent-bright)]' : 'bg-transparent'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {(() => {
+            const activeMobileDate = weekKeys.includes(mobileDay) ? mobileDay : anchorDate;
+            const dayEvents = (data?.events ?? [])
+              .filter((ev) => isEventOnDate(ev, activeMobileDate))
+              .sort((a, b) => Number(b.allDay) - Number(a.allDay) || a.startMinutes - b.startMinutes);
+
+            return (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs font-semibold text-[var(--nap-text-main)]">
+                    {getDayShort(activeMobileDate)} {getDayNumber(activeMobileDate)}
+                    {activeMobileDate === todayKey ? ' · Today' : ''}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const nowIso = new Date().toISOString();
+                      setEditing({
+                        event: {
+                          id: createId('evt'),
+                          title: '',
+                          date: activeMobileDate,
+                          startMinutes: 9 * 60,
+                          durationMinutes: 60,
+                          allDay: false,
+                          category: 'focus',
+                          color: EVENT_CATEGORY_COLORS.focus,
+                          repeatDays: [],
+                          completed: false,
+                          createdAt: nowIso,
+                          updatedAt: nowIso,
+                        },
+                        isNew: true,
+                      });
+                    }}
+                    className="nap-glow-btn inline-flex min-h-[38px] items-center gap-1 rounded-full px-3.5 py-1.5 text-xs cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    Add Event
+                  </button>
+                </div>
+
+                {dayEvents.length === 0 ? (
+                  <div className="nap-surface-well py-8 text-center text-xs text-[var(--nap-text-muted)]">
+                    No events scheduled for this day.
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {dayEvents.map((ev) => (
+                      <button
+                        key={`ma_${ev.id}`}
+                        type="button"
+                        onClick={() => setEditing({ event: ev, isNew: false })}
+                        className="flex min-h-[56px] w-full items-center gap-3 rounded-xl border border-white/12 bg-black/30 px-3.5 py-2.5 text-left transition-colors active:bg-white/[0.06] cursor-pointer"
+                      >
+                        <span
+                          className="h-8 w-1.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: ev.color }}
+                          aria-hidden="true"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={`text-sm font-semibold truncate ${
+                              ev.completed
+                                ? 'line-through text-[var(--nap-text-muted)]'
+                                : 'text-[var(--nap-text-main)]'
+                            }`}
+                          >
+                            {ev.title}
+                          </div>
+                          <div className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
+                            {ev.allDay
+                              ? 'All day'
+                              : `${formatMinutes(ev.startMinutes, settings.timeFormat)} · ${ev.durationMinutes} min`}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-medium text-[var(--nap-accent-bright)] shrink-0">
+                          Edit
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+        </div>
+
+        {/* Scrollable 7-Day Grid (desktop & tablet md+) */}
+        <div className="hidden md:block overflow-x-auto">
           <div className="min-w-[820px]">
             {/* Day Column Headers */}
             <div className="grid grid-cols-[54px_repeat(7,minmax(0,1fr))] border-b border-white/[0.08]">
@@ -613,7 +740,7 @@ export function WeekView({ settings }: WeekViewProps) {
         </div>
 
         {/* Footer hint & expand hour range toggles matching reference video */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-4 py-2 text-[11px] text-[var(--nap-text-secondary)]">
+        <div className="hidden md:flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-4 py-2 text-[11px] text-[var(--nap-text-secondary)]">
           <span>Click an empty spot to add a plan. Click a plan to change it. Drag it to move it.</span>
           <div className="flex items-center gap-3">
             <button
@@ -736,7 +863,7 @@ export function WeekView({ settings }: WeekViewProps) {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-white/[0.08] bg-black/25 px-3 py-2.5"
+                className="nap-surface-well px-3 py-2.5"
               >
                 <div className="font-display text-2xl font-bold text-[var(--nap-text-main)] tabular-nums leading-none">
                   {item.value}

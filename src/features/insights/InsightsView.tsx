@@ -6,7 +6,7 @@ import {
   ChevronRight,
   FileText,
   Layers,
-  Sparkles,
+  LayoutGrid,
 } from 'lucide-react';
 import { db } from '../../db/database';
 import { BUILT_IN_SECTIONS, isBuiltInEnabled } from '../../lib/insightsAnalytics';
@@ -37,7 +37,7 @@ const SUB_TABS: Array<{ id: InsightsSubTab; label: string; icon: typeof BarChart
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'sections', label: 'Built-in Sections', icon: Layers },
   { id: 'notes', label: 'Notes', icon: FileText },
-  { id: 'custom', label: 'Custom Sections', icon: Sparkles },
+  { id: 'custom', label: 'Custom Sections', icon: LayoutGrid },
 ];
 
 export function InsightsView({ settings, routeIntent }: InsightsViewProps) {

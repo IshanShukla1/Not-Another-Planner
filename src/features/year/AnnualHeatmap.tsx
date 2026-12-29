@@ -85,6 +85,7 @@ export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChan
         </div>
 
         <div className="flex items-center gap-3 text-[11px] text-[var(--nap-text-secondary)]">
+          <span className="md:hidden text-[10px] text-[var(--nap-text-muted)]">Swipe →</span>
           <span className="tabular-nums">{loggedDaysCount} logged</span>
           <div className="hidden sm:flex items-center gap-1">
             <span>Less</span>

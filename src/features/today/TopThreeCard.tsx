@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Target } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import type { TaskItem } from '../../types/models';
 
@@ -65,7 +65,7 @@ export function TopThreeCard({ items, todayKey }: TopThreeCardProps) {
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="nap-card-label">
           <span className="nap-icon-badge">
-            <Sparkles className="h-3 w-3" />
+            <Target className="h-3 w-3" />
           </span>
           Top 3
         </div>

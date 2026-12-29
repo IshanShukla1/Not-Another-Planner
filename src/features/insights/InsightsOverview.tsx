@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Activity, ChevronRight, Clock, Sparkles } from 'lucide-react';
+import { Activity, ChevronRight, Clock } from 'lucide-react';
 import { db } from '../../db/database';
 import { getTodayKey } from '../../lib/dates';
 import {
@@ -156,7 +156,7 @@ export function InsightsOverview({
       <section className="nap-card-hero p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80">
-            <Sparkles className="h-3.5 w-3.5" />
+            <Activity className="h-3.5 w-3.5" />
             Activity & Reflection
           </div>
           <h2 className="font-display text-3xl sm:text-4xl font-extrabold uppercase tracking-wide text-[var(--nap-text-main)] leading-none">

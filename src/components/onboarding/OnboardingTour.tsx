@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import {
   Calendar,
+  Check,
   ChevronLeft,
   ChevronRight,
   Compass,
   GitFork,
   Sliders,
-  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
@@ -244,7 +244,7 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
             >
               {isLast ? (
                 <>
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <Check className="h-3.5 w-3.5 stroke-[2.8]" />
                   Finish
                 </>
               ) : (

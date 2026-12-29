@@ -6,7 +6,7 @@ import {
   Layers,
   Palette,
   RotateCcw,
-  Sparkles,
+  SlidersHorizontal,
   Trash2,
   Type,
   Upload,
@@ -154,7 +154,7 @@ export function PersonalizationStudio({
         <div className="space-y-1">
           <div className="flex items-center gap-2.5">
             <span className="nap-icon-badge h-7 w-7">
-              <Sparkles className="h-3.5 w-3.5" />
+              <SlidersHorizontal className="h-3.5 w-3.5" />
             </span>
             <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[var(--nap-text-main)]">
               Personalization Studio

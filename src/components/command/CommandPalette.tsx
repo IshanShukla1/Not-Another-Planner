@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
+  Activity,
   BarChart3,
   BookOpen,
+  Briefcase,
   Calendar,
   Compass,
   FileText,
   GitFork,
+  GraduationCap,
   Keyboard,
+  Layers,
+  LayoutGrid,
   ListTodo,
   Search,
-  Sparkles,
   Sun,
   User,
 } from 'lucide-react';
@@ -50,12 +54,12 @@ const NAV_COMMANDS: Array<{
   { id: 'nav_maps', title: 'Go to Maps', subtitle: 'Idea & project mind maps', icon: GitFork, tab: 'maps' },
   { id: 'nav_insights', title: 'Go to Insights Overview', subtitle: 'Trends, mood & activity summary', icon: BarChart3, insightsSub: 'overview' },
   { id: 'nav_reading', title: 'Open Reading Room', subtitle: 'Books, essays & research papers', icon: BookOpen, insightsSub: 'sections', builtIn: 'reading' },
-  { id: 'nav_academics', title: 'Open Academics', subtitle: 'Subjects, topics & study sessions', icon: Sparkles, insightsSub: 'sections', builtIn: 'academics' },
-  { id: 'nav_work', title: 'Open Work', subtitle: 'Projects, deliverables & sessions', icon: Sparkles, insightsSub: 'sections', builtIn: 'work' },
-  { id: 'nav_fitness', title: 'Open Fitness & Wellbeing', subtitle: 'Water, sleep, exercise & check-ins', icon: Sparkles, insightsSub: 'sections', builtIn: 'fitness' },
-  { id: 'nav_learning', title: 'Open Learning & Skills', subtitle: 'Skills, stages & practice logs', icon: Sparkles, insightsSub: 'sections', builtIn: 'learning' },
+  { id: 'nav_academics', title: 'Open Academics', subtitle: 'Subjects, topics & study sessions', icon: GraduationCap, insightsSub: 'sections', builtIn: 'academics' },
+  { id: 'nav_work', title: 'Open Work', subtitle: 'Projects, deliverables & sessions', icon: Briefcase, insightsSub: 'sections', builtIn: 'work' },
+  { id: 'nav_fitness', title: 'Open Fitness & Wellbeing', subtitle: 'Water, sleep, exercise & check-ins', icon: Activity, insightsSub: 'sections', builtIn: 'fitness' },
+  { id: 'nav_learning', title: 'Open Learning & Skills', subtitle: 'Skills, stages & practice logs', icon: BookOpen, insightsSub: 'sections', builtIn: 'learning' },
   { id: 'nav_notes', title: 'Open Notes', subtitle: 'All personal & contextual notes', icon: FileText, insightsSub: 'notes' },
-  { id: 'nav_custom', title: 'Open Custom Sections', subtitle: 'Manage or create custom trackers', icon: Sparkles, insightsSub: 'custom' },
+  { id: 'nav_custom', title: 'Open Custom Sections', subtitle: 'Manage or create custom trackers', icon: LayoutGrid, insightsSub: 'custom' },
   { id: 'nav_me', title: 'Go to Me / Settings', subtitle: 'Themes, fonts, targets & backups', icon: User, tab: 'me' },
 ];
 
@@ -218,7 +222,7 @@ export function CommandPalette({
             group: 'Insights Items',
             title: item.title,
             subtitle: `${item.sectionId} · ${item.kind}`,
-            icon: Sparkles,
+            icon: Layers,
             onSelect: () => {
               if (builtIn) onOpenInsights('sections', builtIn);
               else onOpenInsights('custom');

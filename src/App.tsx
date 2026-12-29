@@ -13,6 +13,7 @@ import { NAP_PAGE_VARIANTS } from './lib/motionPresets';
 import { WALLPAPER_VISIBILITY_PRESETS, type ProcessedWallpaper } from './lib/wallpaper';
 import type { AppearanceConfig, BuiltInSectionId, InsightsSubTab, NavTab } from './types/models';
 import { TopNav } from './components/layout/TopNav';
+import { MobileBottomNav } from './components/layout/MobileBottomNav';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { OnboardingTour } from './components/onboarding/OnboardingTour';
 import { CommandPalette } from './components/command/CommandPalette';
@@ -416,7 +417,7 @@ function PlannerShell() {
           onOpenCommandPalette={() => setPaletteOpen(true)}
         />
 
-        <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 px-3 sm:px-5 pb-6 pt-1">
+        <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 px-3 sm:px-5 pb-24 md:pb-6 pt-1">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -459,6 +460,14 @@ function PlannerShell() {
           </AnimatePresence>
         </main>
       </div>
+
+      <MobileBottomNav
+        activeTab={activeTab}
+        activeYear={settings.activeYear}
+        onChangeTab={setActiveTab}
+        onOpenCommandPalette={() => setPaletteOpen(true)}
+        onOpenShortcuts={() => setShortcutsOpen(true)}
+      />
 
       <CommandPalette
         open={paletteOpen}

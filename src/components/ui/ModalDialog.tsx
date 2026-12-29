@@ -28,6 +28,19 @@ export function ModalDialog({
   hideHeader = false,
   children,
 }: ModalDialogProps) {
+  const desktopMaxW =
+    maxWidthClass === 'max-w-sm'
+      ? 'sm:max-w-sm'
+      : maxWidthClass === 'max-w-lg'
+        ? 'sm:max-w-lg'
+        : maxWidthClass === 'max-w-xl'
+          ? 'sm:max-w-xl'
+          : maxWidthClass === 'max-w-2xl'
+            ? 'sm:max-w-2xl'
+            : maxWidthClass === 'max-w-3xl'
+              ? 'sm:max-w-3xl'
+              : 'sm:max-w-md';
+
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -42,14 +55,16 @@ export function ModalDialog({
         </Dialog.Overlay>
         <Dialog.Content
           aria-describedby={description ? undefined : undefined}
-          className={`fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] ${maxWidthClass} max-h-[88vh] -translate-x-1/2 -translate-y-1/2 overflow-y-auto focus:outline-none`}
+          className={`fixed inset-x-0 bottom-0 z-50 w-full max-h-[90dvh] overflow-y-auto focus:outline-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-2rem)] ${desktopMaxW} sm:max-h-[88vh] sm:-translate-x-1/2 sm:-translate-y-1/2`}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.93, y: 18 }}
+            initial={{ opacity: 0, scale: 0.96, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={NAP_SPRING_BOUNCY}
-            className="nap-modal rounded-2xl p-5"
+            className="nap-modal rounded-t-3xl rounded-b-none sm:rounded-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           >
+            {/* Subtle drag-sheet handle cue on mobile */}
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20 sm:hidden" aria-hidden="true" />
             {hideHeader ? (
               <>
                 <Dialog.Title className="sr-only">{title}</Dialog.Title>

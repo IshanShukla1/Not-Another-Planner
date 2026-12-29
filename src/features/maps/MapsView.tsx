@@ -755,8 +755,7 @@ export function MapsView({ onNavigate }: MapsViewProps) {
 
   return (
     <section
-      className="nap-card flex flex-col overflow-hidden"
-      style={{ height: 'calc(100vh - 88px)', minHeight: '520px' }}
+      className="nap-card flex flex-col overflow-hidden h-[calc(100dvh-168px)] md:h-[calc(100vh-88px)] min-h-[460px]"
     >
       {/* Header + Breadcrumb Pill Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-white/[0.08] bg-black/20">
@@ -779,7 +778,7 @@ export function MapsView({ onNavigate }: MapsViewProps) {
             </button>
           )}
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5">
             {childMaps.map((m) => {
               const active = m.id === currentMap?.id;
               return (
@@ -851,8 +850,11 @@ export function MapsView({ onNavigate }: MapsViewProps) {
             onEdgeClick={(e, edge) => void onEdgeClick(e, edge)}
             fitView
             fitViewOptions={{ padding: 0.35, maxZoom: 0.95 }}
-            minZoom={0.3}
+            minZoom={0.25}
             maxZoom={2}
+            zoomOnPinch
+            panOnDrag
+            preventScrolling
           >
             <Background color="rgba(var(--nap-accent-rgb), 0.08)" gap={32} size={1} />
             <Controls showInteractive={false} />
@@ -996,8 +998,8 @@ export function MapsView({ onNavigate }: MapsViewProps) {
                       <option value="">Not linked</option>
                       {tasksList.map((t) => (
                         <option key={t.id} value={t.id}>
-                          {t.completed ? '✓ ' : ''}
                           {t.title}
+                          {t.completed ? ' (Done)' : ''}
                         </option>
                       ))}
                     </select>

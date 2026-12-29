@@ -67,15 +67,15 @@ export function TopNav({
           >
             <Sparkles className="h-4 w-4 stroke-[2.3]" />
           </span>
-          <span className="font-display text-base sm:text-lg font-extrabold tracking-[0.06em] uppercase text-[var(--nap-text-main)] leading-none">
+          <span className="font-display text-sm sm:text-base lg:text-lg font-extrabold tracking-[0.05em] uppercase text-[var(--nap-text-main)] leading-none truncate max-w-[170px] sm:max-w-none">
             NOT ANOTHER PLANNER
           </span>
         </button>
 
-        {/* Center floating capsule navigation bar matching reference video */}
+        {/* Center floating capsule navigation bar (desktop & tablet md+) */}
         <nav
           aria-label="Primary"
-          className="order-3 w-full sm:order-2 sm:w-auto flex items-center justify-between sm:justify-center gap-0.5 rounded-full border border-[var(--nap-card-border-hover)] bg-[var(--nap-bg-modal)]/85 p-1 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.45)] overflow-x-auto"
+          className="hidden md:flex items-center justify-center gap-0.5 rounded-full border border-[var(--nap-card-border-hover)] bg-[var(--nap-bg-modal)]/85 p-1 backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.45)]"
         >
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -127,7 +127,7 @@ export function TopNav({
           )}
           <div className="text-right leading-tight tabular-nums">
             <div className="text-xs font-semibold text-[var(--nap-text-main)]">{formatClock(now, timeFormat)}</div>
-            <div className="text-[11px] text-[var(--nap-text-secondary)]">{format(now, 'EEE MMM d')}</div>
+            <div className="hidden sm:block text-[11px] text-[var(--nap-text-secondary)]">{format(now, 'EEE MMM d')}</div>
           </div>
           <button
             type="button"

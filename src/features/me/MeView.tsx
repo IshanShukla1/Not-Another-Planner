@@ -10,6 +10,7 @@ import {
 import { db } from '../../db/database';
 import { clearAllUserData } from '../../db/seedData';
 import { exportDatabaseToJson, importDatabaseFromJson } from '../../lib/backup';
+import { getRuntimeLabel, isTauriDesktop } from '../../lib/platform';
 import type { TimePeriod } from '../../lib/themeEngine';
 import type { ProcessedWallpaper } from '../../lib/wallpaper';
 import type {
@@ -58,7 +59,8 @@ export function MeView({
   const [confirmWipe, setConfirmWipe] = useState(false);
   const { pushToast } = useToast();
 
-  const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+  const isTauri = isTauriDesktop();
+  const runtimeLabel = getRuntimeLabel();
 
   const patch = async (updates: Partial<AppSettings>) => {
     await db.settings.update('default', { ...updates, updatedAt: new Date().toISOString() });
@@ -121,11 +123,11 @@ export function MeView({
                 {displayName}
               </h1>
               <span className="rounded-full border border-white/20 bg-black/25 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/85">
-                v1.3.5
+                v1.4.0a
               </span>
             </div>
             <p className="text-xs text-white/80 mt-0.5">
-              {settings.userBio || 'Personal operating system · Local-first desktop storage'}
+              {settings.userBio || `Personal operating system · ${runtimeLabel}`}
             </p>
           </div>
         </div>
