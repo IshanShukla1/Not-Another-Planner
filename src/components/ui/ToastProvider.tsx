@@ -49,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm"
+        className="pointer-events-none fixed bottom-20 left-4 z-50 flex flex-col gap-2 max-w-sm"
       >
         {toasts.map((toast) => {
           const isUndo = toast.variant === 'undo' || Boolean(toast.onUndo);
@@ -65,8 +65,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   : isError
                     ? 'bg-[#3A161D] text-[#FFD7DE] border-[#F07E92]/40'
                     : isSuccess
-                      ? 'bg-[#123826] text-[#E6FCEF] border-[#55D98A]/45 shadow-[0_8px_24px_rgba(85,217,138,0.18)]'
-                      : 'bg-[#0F2A20]/95 text-[#F0F6EF] border-[#55D98A]/25'
+                      ? 'bg-[var(--nap-bg-modal)]/95 text-[var(--nap-text-main)] border-[var(--nap-accent-bright)]/45 shadow-[0_8px_24px_rgba(var(--nap-accent-rgb),0.22)] backdrop-blur-md'
+                      : 'bg-[var(--nap-bg-modal)]/95 text-[var(--nap-text-main)] border-[var(--nap-card-border-hover)] backdrop-blur-md'
               }`}
             >
               {isUndo ? (
@@ -74,9 +74,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               ) : isError ? (
                 <AlertCircle className="w-4 h-4 shrink-0 text-[#FF94A8]" />
               ) : isSuccess ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-[#55D98A]" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-[var(--nap-accent)]" />
               ) : (
-                <Info className="w-4 h-4 shrink-0 text-[#91F0A9]" />
+                <Info className="w-4 h-4 shrink-0 text-[var(--nap-accent-bright)]" />
               )}
               <span className="leading-snug">{toast.text}</span>
               {toast.onUndo && (

@@ -35,7 +35,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
           </span>
           Exercise
         </div>
-        <span className="text-[11px] text-[#8DA899] tabular-nums">
+        <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
           {weeklySessionTarget ? `${weeklySessions ?? 0}/${weeklySessionTarget} wk` : `goal ${safeTarget} min`}
         </span>
       </div>
@@ -69,10 +69,10 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-            <span className="font-display text-2xl font-bold text-[#F3FAF3] tabular-nums">
+            <span className="font-display text-2xl font-bold text-[var(--nap-text-main)] tabular-nums">
               {minutes}
             </span>
-            <span className="text-[9px] uppercase tracking-wider text-[#7D9889]">min</span>
+            <span className="text-[9px] uppercase tracking-wider text-[var(--nap-text-muted)]">min</span>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
           <button
             type="button"
             onClick={() => void adjust(5)}
-            className="w-full rounded-full border border-white/15 bg-white/[0.06] py-1 text-xs font-semibold text-[#E5F3E9] hover:border-[#55D98A]/40 hover:bg-[#55D98A]/10 cursor-pointer transition-colors"
+            className="w-full rounded-full border border-white/15 bg-white/[0.06] py-1 text-xs font-semibold text-[#E5F3E9] hover:border-[var(--nap-accent)]/40 hover:bg-[var(--nap-accent)]/10 cursor-pointer transition-colors"
           >
             + 5
           </button>
@@ -97,7 +97,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
               type="button"
               disabled={minutes <= 0}
               onClick={() => void adjust(-10)}
-              className="rounded-full border border-white/10 bg-white/[0.03] py-1 text-[11px] font-medium text-[#9BAFA3] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+              className="rounded-full border border-white/10 bg-white/[0.03] py-1 text-[11px] font-medium text-[var(--nap-text-secondary)] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
             >
               -10
             </button>
@@ -105,7 +105,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
               type="button"
               disabled={minutes <= 0}
               onClick={() => void adjust(-5)}
-              className="rounded-full border border-white/10 bg-white/[0.03] py-1 text-[11px] font-medium text-[#9BAFA3] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+              className="rounded-full border border-white/10 bg-white/[0.03] py-1 text-[11px] font-medium text-[var(--nap-text-secondary)] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
             >
               -5
             </button>

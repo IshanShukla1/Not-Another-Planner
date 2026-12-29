@@ -14,7 +14,19 @@ import {
 } from '../analytics';
 import { parseQuickText } from '../nlpParser';
 import { formatDurationLabel, formatMinutes, getWeekDates, shiftDateKey } from '../dates';
-import { getTimePeriod, resolveTheme } from '../themeEngine';
+import {
+  APPEARANCE_THEMES,
+  DEFAULT_APPEARANCE_CONFIG,
+  FONT_PACK_LIST,
+  GLASS_PRESETS,
+  THEME_LIST,
+  TIME_OF_DAY_INTENSITY_MULT,
+  getAppearanceConfig,
+  getTimePeriod,
+  isAppearanceEqual,
+  resolveAppearance,
+  resolveTheme,
+} from '../themeEngine';
 import type { Habit, StreakLog, StreakTracker, TaskItem } from '../../types/models';
 
 describe('nlpParser', () => {
@@ -226,15 +238,77 @@ describe('dynamic time & day theme engine', () => {
     expect(getTimePeriod(new Date(2026, 11, 29, 3, 0))).toBe('night');
   });
 
-  it('produces unique signatures across days and respects classic override', () => {
+  it('produces unique signatures across days while keeping chosen theme accent intact', () => {
     const monMorning = resolveTheme('auto', new Date(2026, 11, 28, 8, 0));
     const friEvening = resolveTheme('auto', new Date(2027, 0, 1, 18, 30));
     expect(monMorning.signature).not.toBe(friEvening.signature);
-    expect(monMorning.dayAccent.accent).not.toBe(friEvening.dayAccent.accent);
+    expect(monMorning.dayAccent.accent).toBe('#55d98a');
+    expect(friEvening.dayAccent.accent).toBe('#55d98a');
+    expect(monMorning.dayAccent.dotColor).not.toBe(friEvening.dayAccent.dotColor);
 
     const classic = resolveTheme('classic', new Date(2027, 0, 1, 2, 0));
     expect(classic.signature).toBe('classic');
     expect(classic.dayAccent.accent).toBe('#55d98a');
+  });
+
+  it('defines 7 distinct dark themes, 4 distinct font packs, and 3 ordered glass presets', () => {
+    expect(THEME_LIST.length).toBe(7);
+    expect(new Set(THEME_LIST.map((t) => t.bgCanvas)).size).toBe(7);
+    expect(new Set(THEME_LIST.map((t) => t.accent)).size).toBe(7);
+    expect(APPEARANCE_THEMES.emerald.isDefault).toBe(true);
+
+    expect(FONT_PACK_LIST.length).toBe(4);
+    expect(new Set(FONT_PACK_LIST.map((f) => f.fontDisplay)).size).toBe(4);
+    expect(FONT_PACK_LIST.filter((f) => f.isDefault).map((f) => f.id)).toEqual(['neo-classic']);
+
+    expect(GLASS_PRESETS.subtle.blurPx).toBeLessThan(GLASS_PRESETS.balanced.blurPx);
+    expect(GLASS_PRESETS.balanced.blurPx).toBeLessThan(GLASS_PRESETS.rich.blurPx);
+    expect(GLASS_PRESETS.subtle.glowMultiplier).toBeLessThan(GLASS_PRESETS.balanced.glowMultiplier);
+    expect(GLASS_PRESETS.balanced.glowMultiplier).toBeLessThan(GLASS_PRESETS.rich.glowMultiplier);
+
+    expect(TIME_OF_DAY_INTENSITY_MULT.subtle).toBeLessThan(TIME_OF_DAY_INTENSITY_MULT.standard);
+    expect(TIME_OF_DAY_INTENSITY_MULT.standard).toBeLessThan(TIME_OF_DAY_INTENSITY_MULT.pronounced);
+  });
+
+  it('resolves appearance safely with v1.0.0 backward compatibility and preview override', () => {
+    const legacyAuto = getAppearanceConfig({ themeMode: 'auto' });
+    expect(legacyAuto).toEqual({ ...DEFAULT_APPEARANCE_CONFIG, timeOfDayEnabled: true });
+
+    const legacyClassic = getAppearanceConfig({ themeMode: 'classic' });
+    expect(legacyClassic).toEqual({ ...DEFAULT_APPEARANCE_CONFIG, timeOfDayEnabled: false });
+
+    const custom = {
+      themeId: 'midnight' as const,
+      fontPackId: 'editorial-calm' as const,
+      glassIntensity: 'rich' as const,
+      timeOfDayEnabled: true,
+      timeOfDayIntensity: 'pronounced' as const,
+    };
+    expect(isAppearanceEqual(custom, { ...custom })).toBe(true);
+    expect(isAppearanceEqual(custom, DEFAULT_APPEARANCE_CONFIG)).toBe(false);
+
+    const previewed = resolveAppearance(custom, new Date(2027, 0, 1, 14, 0), 'night');
+    expect(previewed.period).toBe('night');
+    expect(previewed.periodProfile?.id).toBe('night');
+    expect(previewed.theme.id).toBe('midnight');
+    expect(previewed.fontPack.id).toBe('editorial-calm');
+    expect(previewed.glass.id).toBe('rich');
+
+    const disabled = resolveAppearance({ ...custom, timeOfDayEnabled: false }, new Date(2027, 0, 1, 23, 0), 'morning');
+    expect(disabled.period).toBe('off');
+    expect(disabled.periodProfile).toBeNull();
+    expect(disabled.theme.id).toBe('midnight');
+
+    const sanitized = getAppearanceConfig({
+      appearance: {
+        themeId: 'nonexistent' as unknown as 'emerald',
+        fontPackId: 'unknown' as unknown as 'neo-classic',
+        glassIntensity: 'extreme' as unknown as 'balanced',
+        timeOfDayEnabled: false,
+        timeOfDayIntensity: 'max' as unknown as 'standard',
+      },
+    });
+    expect(sanitized).toEqual({ ...DEFAULT_APPEARANCE_CONFIG, timeOfDayEnabled: false });
   });
 
   it('reports unrated life wheel honestly when all scores are zero', () => {

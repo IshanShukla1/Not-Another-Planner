@@ -85,12 +85,12 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
           Streaks
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] text-[#7D9889]">days since</span>
+          <span className="text-[11px] text-[var(--nap-text-muted)]">days since</span>
           <button
             type="button"
             onClick={() => setModalOpen(true)}
             aria-label="Add streak tracker"
-            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#55D98A]/35 bg-[#55D98A]/10 text-[#91F0A9] hover:bg-[#55D98A]/25 cursor-pointer"
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--nap-accent)]/35 bg-[var(--nap-accent)]/10 text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/25 cursor-pointer"
           >
             <Plus className="h-3 w-3" />
           </button>
@@ -100,11 +100,11 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
       <ul className="flex-1 divide-y divide-white/[0.06] space-y-1">
         {activeTrackers.length === 0 ? (
           <li className="py-6 flex flex-col items-center justify-center gap-2 text-center">
-            <span className="text-xs text-[#7D9889]">No streaks tracked yet.</span>
+            <span className="text-xs text-[var(--nap-text-muted)]">No streaks tracked yet.</span>
             <button
               type="button"
               onClick={() => setModalOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full border border-[#55D98A]/35 bg-[#55D98A]/10 px-3 py-1 text-[11px] font-semibold text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--nap-accent)]/35 bg-[var(--nap-accent)]/10 px-3 py-1 text-[11px] font-semibold text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/20 cursor-pointer"
             >
               <Plus className="h-3 w-3" />
               Start a streak
@@ -124,23 +124,23 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                 >
                   <div
                     className={`font-display text-3xl font-bold leading-none tabular-nums ${
-                      slippedToday ? 'text-[#EAB4BF]' : 'text-[#F0F6EF] group-hover:text-[#91F0A9]'
+                      slippedToday ? 'text-[#EAB4BF]' : 'text-[var(--nap-text-main)] group-hover:text-[var(--nap-accent-bright)]'
                     }`}
                   >
                     {stats.currentStreak}
                   </div>
-                  <div className="text-[9px] text-[#6F8A7B] uppercase tracking-wider">days</div>
+                  <div className="text-[9px] text-[var(--nap-text-muted)] uppercase tracking-wider">days</div>
                 </button>
 
                 <div className="min-w-0 flex-1">
                   <button
                     type="button"
                     onClick={() => setHistoryTracker(tracker)}
-                    className="text-left text-[13px] font-semibold text-[#EDF6EE] hover:text-[#91F0A9] truncate block w-full cursor-pointer"
+                    className="text-left text-[13px] font-semibold text-[var(--nap-text-main)] hover:text-[var(--nap-accent-bright)] truncate block w-full cursor-pointer"
                   >
                     {tracker.title}
                   </button>
-                  <div className="mt-0.5 text-[10px] text-[#7D9889] tabular-nums">
+                  <div className="mt-0.5 text-[10px] text-[var(--nap-text-muted)] tabular-nums">
                     {slippedToday
                       ? 'Reset today · fresh start tomorrow'
                       : `${stats.daysToMilestone} to go to ${stats.nextMilestone}`}
@@ -150,7 +150,7 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                       className={`h-full rounded-full transition-all duration-300 ${
                         slippedToday
                           ? 'bg-[#EAB4BF]'
-                          : 'bg-gradient-to-r from-[#55D98A] to-[#D9FDE3]'
+                          : 'bg-gradient-to-r from-[var(--nap-accent)] to-[var(--nap-accent-soft)]'
                       }`}
                       style={{ width: `${slippedToday ? 8 : stats.progressPct}%` }}
                     />
@@ -163,13 +163,13 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                     onClick={() => void toggleSlip(tracker)}
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition-colors cursor-pointer ${
                       slippedToday
-                        ? 'border-[#55D98A]/40 bg-[#55D98A]/15 text-[#91F0A9]'
-                        : 'border-white/15 bg-white/[0.04] text-[#DCE9DE] hover:border-[#EAB4BF]/50 hover:text-[#EAB4BF]'
+                        ? 'border-[var(--nap-accent)]/40 bg-[var(--nap-accent)]/15 text-[var(--nap-accent-bright)]'
+                        : 'border-white/15 bg-white/[0.04] text-[var(--nap-text-main)] hover:border-[#EAB4BF]/50 hover:text-[#EAB4BF]'
                     }`}
                   >
                     {slippedToday ? 'Clean' : 'Slipped'}
                   </button>
-                  <span className="text-[9px] text-[#6F8A7B] tabular-nums">
+                  <span className="text-[9px] text-[var(--nap-text-muted)] tabular-nums">
                     best {stats.bestStreak}
                   </span>
                 </div>
@@ -189,16 +189,16 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
           <form
             onSubmit={addTracker}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#55D98A]/25 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">New Streak</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Title</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
               <input
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
@@ -209,18 +209,18 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Type</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Type</label>
                 <select
                   value={newKind}
                   onChange={(e) => setNewKind(e.target.value as 'reduce' | 'build')}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[#061610]"
+                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
                 >
                   <option value="reduce">Reduce / Quit</option>
                   <option value="build">Build Habit</option>
                 </select>
               </div>
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Goal (days)</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Goal (days)</label>
                 <input
                   type="number"
                   min={3}
@@ -232,7 +232,7 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[#DCE9DE] cursor-pointer">
+              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[var(--nap-text-main)] cursor-pointer">
                 Cancel
               </button>
               <button type="submit" className="nap-glow-btn rounded-xl px-4 py-2 text-xs cursor-pointer">
@@ -252,11 +252,11 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#55D98A]/25 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">{historyTracker.title}</h3>
-              <button type="button" onClick={() => setHistoryTracker(null)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setHistoryTracker(null)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -267,29 +267,29 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                 <>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
-                      <div className="font-display text-2xl font-bold text-[#91F0A9]">{s.currentStreak}</div>
-                      <div className="text-[10px] uppercase text-[#7D9889]">Current</div>
+                      <div className="font-display text-2xl font-bold text-[var(--nap-accent-bright)]">{s.currentStreak}</div>
+                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Current</div>
                     </div>
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
-                      <div className="font-display text-2xl font-bold text-[#F0F6EF]">{s.bestStreak}</div>
-                      <div className="text-[10px] uppercase text-[#7D9889]">Best</div>
+                      <div className="font-display text-2xl font-bold text-[var(--nap-text-main)]">{s.bestStreak}</div>
+                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Best</div>
                     </div>
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
-                      <div className="font-display text-2xl font-bold text-[#F0F6EF]">{s.daysSinceStart}</div>
-                      <div className="text-[10px] uppercase text-[#7D9889]">Tracked</div>
+                      <div className="font-display text-2xl font-bold text-[var(--nap-text-main)]">{s.daysSinceStart}</div>
+                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Tracked</div>
                     </div>
                   </div>
-                  <div className="text-xs text-[#9BAFA3]">
-                    Started: <span className="text-[#F0F6EF]">{historyTracker.startDate}</span>
+                  <div className="text-xs text-[var(--nap-text-secondary)]">
+                    Started: <span className="text-[var(--nap-text-main)]">{historyTracker.startDate}</span>
                   </div>
                   <div className="max-h-36 overflow-y-auto space-y-1">
                     {tLogs.length === 0 ? (
-                      <p className="text-xs text-[#6F8A7B]">No setbacks logged yet. Clean run!</p>
+                      <p className="text-xs text-[var(--nap-text-muted)]">No setbacks logged yet. Clean run!</p>
                     ) : (
                       tLogs.map((log) => (
                         <div key={log.id} className="flex items-center justify-between rounded-lg bg-white/[0.03] px-3 py-1.5 text-xs">
-                          <span className="tabular-nums text-[#DCE9DE]">{log.date}</span>
-                          <span className={log.status === 'slipped' ? 'text-[#EAB4BF]' : 'text-[#91F0A9]'}>
+                          <span className="tabular-nums text-[var(--nap-text-main)]">{log.date}</span>
+                          <span className={log.status === 'slipped' ? 'text-[#EAB4BF]' : 'text-[var(--nap-accent-bright)]'}>
                             {log.status === 'slipped' ? 'Slipped' : 'Clean'}
                           </span>
                         </div>
@@ -311,7 +311,7 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
               <button
                 type="button"
                 onClick={() => setHistoryTracker(null)}
-                className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[#DCE9DE] cursor-pointer"
+                className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[var(--nap-text-main)] cursor-pointer"
               >
                 Done
               </button>

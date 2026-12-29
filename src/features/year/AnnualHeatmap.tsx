@@ -12,11 +12,11 @@ interface AnnualHeatmapProps {
 }
 
 const LEVEL_STYLES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: 'bg-[#1D3228]/70 hover:bg-[#2B4A3B]',
-  1: 'bg-[#2C6140] hover:bg-[#3A7D53]',
-  2: 'bg-[#3F9158] hover:bg-[#51AF6E]',
-  3: 'bg-[#67D88A] shadow-[0_0_8px_rgba(103,216,138,0.45)]',
-  4: 'bg-[#DCFCE3] shadow-[0_0_12px_rgba(180,250,200,0.7)]',
+  0: 'bg-[var(--nap-hm-0)] hover:brightness-125',
+  1: 'bg-[var(--nap-hm-1)] hover:brightness-125',
+  2: 'bg-[var(--nap-hm-2)] hover:brightness-125',
+  3: 'bg-[var(--nap-hm-3)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.45)]',
+  4: 'bg-[var(--nap-hm-4)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.72)]',
 };
 
 export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChangeYear }: AnnualHeatmapProps) {
@@ -69,7 +69,7 @@ export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChan
                   type="button"
                   onClick={() => onChangeYear(y)}
                   className={`rounded-full px-2 py-0.5 font-semibold tabular-nums cursor-pointer transition-colors ${
-                    y === year ? 'bg-[#EEF5EE] text-[#071B14]' : 'text-[#8DA899] hover:text-white'
+                    y === year ? 'bg-[var(--nap-accent-soft)] text-[var(--nap-bg-canvas)]' : 'text-[var(--nap-text-secondary)] hover:text-white'
                   }`}
                 >
                   {y}
@@ -78,13 +78,13 @@ export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChan
             </div>
           )}
           {hovered && (
-            <span className="rounded-full border border-[#55D98A]/25 bg-black/40 px-2.5 py-0.5 text-[11px] text-[#DCE9DE] tabular-nums">
+            <span className="rounded-full border border-[var(--nap-accent)]/25 bg-black/40 px-2.5 py-0.5 text-[11px] text-[var(--nap-text-main)] tabular-nums">
               {format(fromDateKey(hovered.date), 'MMM d')}: {hovered.habitsDone} habits · {hovered.tasksDone} tasks · {hovered.waterGlasses}w · {hovered.moveMinutes}m
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-3 text-[11px] text-[#8DA899]">
+        <div className="flex items-center gap-3 text-[11px] text-[var(--nap-text-secondary)]">
           <span className="tabular-nums">{loggedDaysCount} logged</span>
           <div className="hidden sm:flex items-center gap-1">
             <span>Less</span>
@@ -101,7 +101,7 @@ export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChan
 
       <div className="overflow-x-auto pb-1">
         <div className="min-w-[780px]">
-          <div className="flex gap-[3px] mb-1.5 text-[10px] text-[#6F8A7B] relative h-3.5">
+          <div className="flex gap-[3px] mb-1.5 text-[10px] text-[var(--nap-text-muted)] relative h-3.5">
             {monthLabels.map((ml) => (
               <span
                 key={`${ml.colIndex}_${ml.label}`}
@@ -134,7 +134,7 @@ export function AnnualHeatmap({ year, days, loggedDaysCount, onSelectDay, onChan
                       onClick={() => onSelectDay(cell)}
                       className={`aspect-square w-full rounded-[3px] transition-transform hover:scale-125 cursor-pointer ${
                         LEVEL_STYLES[cell.level]
-                      } ${isToday ? 'ring-1.5 ring-[#F5FFF6] ring-offset-1 ring-offset-[#071B14]' : ''}`}
+                      } ${isToday ? 'ring-1.5 ring-[#F5FFF6] ring-offset-1 ring-offset-[var(--nap-bg-canvas)]' : ''}`}
                     />
                   );
                 })}

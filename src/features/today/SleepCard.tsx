@@ -37,15 +37,15 @@ export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCard
           </span>
           Sleep
         </div>
-        <span className="text-[11px] text-[#8DA899] tabular-nums">
+        <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
           7 night avg {avg7 > 0 ? `${avg7}h` : '—'}
         </span>
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-2">
         <div className="flex items-baseline gap-1 font-display leading-none tabular-nums">
-          <span className="text-[42px] font-bold text-[#F3FAF3] tracking-tight">{formattedToday}</span>
-          <span className="text-lg font-medium text-[#8CA898]">h</span>
+          <span className="text-[42px] font-bold text-[var(--nap-text-main)] tracking-tight">{formattedToday}</span>
+          <span className="text-lg font-medium text-[var(--nap-text-secondary)]">h</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
@@ -53,7 +53,7 @@ export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCard
             disabled={todayHours <= 0}
             onClick={() => void updateSleep(dateKey, todayHours - 0.5)}
             aria-label="Decrease sleep by 30 minutes"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#DCE9DE] hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--nap-text-main)] hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -72,7 +72,7 @@ export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCard
       <div className="relative mt-2 flex items-end justify-between gap-1.5 h-[56px] pt-2">
         {/* Dashed target line */}
         <div
-          className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-[#8EAFA0]/45"
+          className="pointer-events-none absolute left-0 right-0 border-t border-dashed border-white/25"
           style={{ bottom: `calc(16px + ${(targetLinePct / 100) * 34}px)` }}
           title={`Target ${target}h`}
         />
@@ -93,20 +93,20 @@ export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCard
               <div
                 className={`w-full max-w-[18px] rounded-[4px] transition-all duration-300 ${
                   isToday && d.hours > 0
-                    ? 'bg-[#EEFBF0] shadow-[0_0_12px_rgba(145,240,169,0.85)]'
+                    ? 'bg-[var(--nap-accent-soft)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.85)]'
                     : isToday
-                      ? 'bg-[#55D98A]/55'
+                      ? 'bg-[var(--nap-accent)]/55'
                       : hitTarget
-                        ? 'bg-[#9CB4A7]/90 group-hover:bg-[#91F0A9]'
+                        ? 'bg-[var(--nap-accent)]/60 group-hover:bg-[var(--nap-accent-bright)]'
                         : d.hours > 0
-                          ? 'bg-[#6F877A]/75 group-hover:bg-[#91F0A9]/80'
+                          ? 'bg-white/28 group-hover:bg-[var(--nap-accent-bright)]/75'
                           : 'bg-white/10'
                 }`}
                 style={{ height: `${heightPx}px` }}
               />
               <span
                 className={`text-[10px] font-semibold leading-none ${
-                  isToday ? 'text-[#91F0A9]' : 'text-[#6F8A7B]'
+                  isToday ? 'text-[var(--nap-accent-bright)]' : 'text-[var(--nap-text-muted)]'
                 }`}
               >
                 {getDayLetter(d.date)}

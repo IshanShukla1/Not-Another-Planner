@@ -105,7 +105,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="rounded-lg p-1.5 text-[#9BAFA3] hover:text-white cursor-pointer"
+            className="rounded-lg p-1.5 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -115,7 +115,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Optional description or location"
-          className="nap-pill-input w-full rounded-xl px-3 py-1.5 text-xs placeholder:text-[#657E70]"
+          className="nap-pill-input w-full rounded-xl px-3 py-1.5 text-xs placeholder:text-[var(--nap-text-muted)]"
         />
 
         <div className="space-y-2.5 text-xs">
@@ -137,11 +137,11 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
               aria-checked={allDay}
               onClick={() => setAllDay((v) => !v)}
               className={`relative h-5 w-9 rounded-full transition-colors cursor-pointer ${
-                allDay ? 'bg-[#91F0A9]' : 'bg-white/20'
+                allDay ? 'bg-[var(--nap-accent-bright)]' : 'bg-white/20'
               }`}
             >
               <span
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-[#071B14] transition-transform ${
+                className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--nap-bg-canvas)] transition-transform ${
                   allDay ? 'left-4.5' : 'left-0.5'
                 }`}
               />
@@ -197,8 +197,8 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium border cursor-pointer transition-all ${
                       active
-                        ? 'border-[#91F0A9] text-white bg-white/10'
-                        : 'border-white/10 text-[#9BAFA3] hover:text-white'
+                        ? 'border-[var(--nap-accent-bright)] text-white bg-white/10'
+                        : 'border-white/10 text-[var(--nap-text-secondary)] hover:text-white'
                     }`}
                   >
                     <span className="h-2 w-2 rounded-full" style={{ backgroundColor: cat.color }} />
@@ -213,7 +213,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <div>
               <div className="text-[#B8C6BC] font-medium">Repeats every</div>
-              <div className="text-[10px] text-[#7D9889]">tap a day to add or drop it</div>
+              <div className="text-[10px] text-[var(--nap-text-muted)]">tap a day to add or drop it</div>
             </div>
             <div className="flex items-center gap-1">
               {DAY_PILLS.map((dp) => {
@@ -225,8 +225,8 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
                     onClick={() => toggleRepeat(dp.dow)}
                     className={`h-6 w-6 rounded-md text-[10px] font-bold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#EEF5EE] text-[#071B14] shadow-[0_0_12px_rgba(145,240,169,0.65)]'
-                        : 'bg-white/10 text-[#9BAFA3] hover:bg-white/20'
+                        ? 'bg-[var(--nap-accent-soft)] text-[var(--nap-bg-canvas)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.65)]'
+                        : 'bg-white/10 text-[var(--nap-text-secondary)] hover:bg-white/20'
                     }`}
                   >
                     {dp.label}
@@ -264,8 +264,8 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
               }}
               className={`inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 completed
-                  ? 'border-[#55D98A]/50 bg-[#55D98A]/20 text-[#91F0A9]'
-                  : 'border-white/15 bg-white/5 text-[#DCE9DE] hover:bg-white/10'
+                  ? 'border-[var(--nap-accent)]/50 bg-[var(--nap-accent)]/20 text-[var(--nap-accent-bright)]'
+                  : 'border-white/15 bg-white/5 text-[var(--nap-text-main)] hover:bg-white/10'
               }`}
             >
               <Check className="h-3.5 w-3.5" />

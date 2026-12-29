@@ -1,5 +1,5 @@
 import { db } from './database';
-import { applyIshan2027BlueprintIfNeeded } from './blueprint2027';
+import { DEFAULT_APPEARANCE_CONFIG } from '../lib/themeEngine';
 import type { AppSettings, LifeWheelScore } from '../types/models';
 
 export const EVENT_CATEGORY_COLORS = {
@@ -63,6 +63,7 @@ export function createCleanSettings(nowIso: string = new Date().toISOString()): 
     ambientGlow: true,
     compactDensity: false,
     themeMode: 'auto',
+    appearance: { ...DEFAULT_APPEARANCE_CONFIG },
     onboardingCompleted: false,
     demoCleanupDone: true,
     blueprint2027Initialized: false,
@@ -101,7 +102,6 @@ export async function ensureSeeded(): Promise<void> {
       await db.settings.put(createCleanSettings(nowIso));
       await db.quickCaptureDraft.put({ id: 'default', text: '', updatedAt: nowIso });
       await db.lifeWheelScores.bulkPut(buildEmptyWheel(2027, nowIso));
-      await applyIshan2027BlueprintIfNeeded();
       return;
     }
 
@@ -214,9 +214,6 @@ export async function ensureSeeded(): Promise<void> {
       patch.updatedAt = nowIso;
       await db.settings.update('default', patch);
     }
-
-    // One-time idempotent initialisation of Ishan's 2027 Personal Blueprint
-    await applyIshan2027BlueprintIfNeeded();
   })();
   return initPromise;
 }

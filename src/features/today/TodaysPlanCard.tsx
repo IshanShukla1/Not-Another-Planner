@@ -116,7 +116,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
           </span>
           Today&apos;s Plan
         </div>
-        <span className="text-[11px] font-medium text-[#8FA899] tabular-nums">
+        <span className="text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums">
           {doneCount} of {sorted.length}
         </span>
       </div>
@@ -124,8 +124,8 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
       <div className="flex-1 space-y-3 overflow-y-auto pr-0.5">
         {grouped.length === 0 ? (
           <div className="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 text-center px-4 gap-1">
-            <p className="text-xs font-medium text-[#9BAFA3]">No tasks scheduled for today</p>
-            <p className="text-[11px] text-[#6F8A7B]">Add your first task below — task-based, no fixed hours required.</p>
+            <p className="text-xs font-medium text-[var(--nap-text-secondary)]">No tasks scheduled for today</p>
+            <p className="text-[11px] text-[var(--nap-text-muted)]">Add your first task below — task-based, no fixed hours required.</p>
           </div>
         ) : (
           grouped.map((group) => (
@@ -139,13 +139,13 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                     key={task.id}
                     className="group flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-white/[0.04] transition-colors"
                   >
-                    <span className="w-[54px] shrink-0 pt-0.5 text-[11px] font-medium text-[#8FA899] tabular-nums">
+                    <span className="w-[54px] shrink-0 pt-0.5 text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums">
                       {task.time ? formatTimeString(task.time, timeFormat) : 'Anytime'}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div
                         className={`text-[13px] font-semibold leading-snug ${
-                          task.completed ? 'line-through text-[#6E897B]' : 'text-[#EFF7F0]'
+                          task.completed ? 'line-through text-[#6E897B]' : 'text-[var(--nap-text-main)]'
                         }`}
                       >
                         {task.title}
@@ -153,7 +153,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                       {(task.description || task.priority === 'high') && (
                         <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#7B9788]">
                           {task.priority === 'high' && (
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#91F0A9]" title="High priority" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-[var(--nap-accent-bright)]" title="High priority" />
                           )}
                           <span className="truncate">{task.description || task.category}</span>
                         </div>
@@ -165,7 +165,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                         type="button"
                         onClick={() => void moveOrder(task, -1)}
                         aria-label="Move task up"
-                        className="rounded p-1 text-[#7D9889] hover:text-[#F0F6EF] cursor-pointer"
+                        className="rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-text-main)] cursor-pointer"
                       >
                         <ArrowUp className="h-3 w-3" />
                       </button>
@@ -173,7 +173,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                         type="button"
                         onClick={() => void moveOrder(task, 1)}
                         aria-label="Move task down"
-                        className="rounded p-1 text-[#7D9889] hover:text-[#F0F6EF] cursor-pointer"
+                        className="rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-text-main)] cursor-pointer"
                       >
                         <ArrowDown className="h-3 w-3" />
                       </button>
@@ -181,7 +181,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                         type="button"
                         onClick={() => setEditing(task)}
                         aria-label={`Edit ${task.title}`}
-                        className="rounded p-1 text-[#7D9889] hover:text-[#91F0A9] cursor-pointer"
+                        className="rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer"
                       >
                         <Pencil className="h-3 w-3" />
                       </button>
@@ -193,8 +193,8 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                       onClick={() => void toggleTask(task)}
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                         task.completed
-                          ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810] shadow-[0_0_10px_rgba(85,217,138,0.5)]'
-                          : 'border-[#8AA797]/55 hover:border-[#91F0A9]'
+                          ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_10px_rgba(var(--nap-accent-rgb),0.5)]'
+                          : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
                       }`}
                     >
                       {task.completed && <Check className="h-3 w-3 stroke-[3]" />}
@@ -208,9 +208,9 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
 
         {upcomingBoardTasks.length > 0 && (
           <div className="pt-2 border-t border-white/[0.08]">
-            <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold tracking-[0.12em] text-[#9BAFA3] uppercase">
+            <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold tracking-[0.12em] text-[var(--nap-text-secondary)] uppercase">
               <span>Board Mode · Starts 1 Jan</span>
-              <span className="font-normal text-[#6F8A7B]">1 Jan – 9 Mar</span>
+              <span className="font-normal text-[var(--nap-text-muted)]">1 Jan – 9 Mar</span>
             </div>
             <ul className="space-y-1">
               {upcomingBoardTasks.map((t) => (
@@ -219,8 +219,8 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                   className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-2.5 py-1.5 text-xs"
                 >
                   <div className="min-w-0">
-                    <div className="font-medium text-[#DCE9DE] truncate">{t.title}</div>
-                    <div className="text-[10px] text-[#7D9889] truncate">
+                    <div className="font-medium text-[var(--nap-text-main)] truncate">{t.title}</div>
+                    <div className="text-[10px] text-[var(--nap-text-muted)] truncate">
                       {t.recurrencePattern === 'daily' ? 'Every day' : t.recurrencePattern === 'alternate' ? 'Alternate days (user chooses subject)' : 'Weekly'}
                     </div>
                   </div>
@@ -228,7 +228,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                     type="button"
                     onClick={() => setEditing(t)}
                     aria-label={`Edit ${t.title}`}
-                    className="rounded p-1 text-[#7D9889] hover:text-white cursor-pointer shrink-0"
+                    className="rounded p-1 text-[var(--nap-text-muted)] hover:text-white cursor-pointer shrink-0"
                   >
                     <Pencil className="h-3 w-3" />
                   </button>
@@ -260,20 +260,20 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
           <form
             onSubmit={saveEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#55D98A]/25 bg-[#0C2119] p-5 shadow-2xl space-y-3"
+            className="w-full max-w-md rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 shadow-2xl space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase tracking-wide">Edit Task</h3>
               <button
                 type="button"
                 onClick={() => setEditing(null)}
-                className="rounded-lg p-1 text-[#9BAFA3] hover:text-white cursor-pointer"
+                className="rounded-lg p-1 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Title</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
               <input
                 value={editing.title}
                 onChange={(e) => setEditing({ ...editing, title: e.target.value })}
@@ -282,7 +282,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Notes / subtitle</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Notes / subtitle</label>
               <input
                 value={editing.description ?? ''}
                 onChange={(e) => setEditing({ ...editing, description: e.target.value })}
@@ -291,7 +291,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Date</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Date</label>
                 <input
                   type="date"
                   value={editing.date ?? todayKey}
@@ -300,7 +300,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                 />
               </div>
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Time</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Time</label>
                 <input
                   type="time"
                   value={editing.time ?? ''}
@@ -311,11 +311,11 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Priority</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Priority</label>
                 <select
                   value={editing.priority}
                   onChange={(e) => setEditing({ ...editing, priority: e.target.value as TaskPriority })}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[#061610]"
+                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -323,7 +323,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                 </select>
               </div>
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Category</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Category</label>
                 <input
                   value={editing.category}
                   onChange={(e) => setEditing({ ...editing, category: e.target.value })}
@@ -344,7 +344,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-[#DCE9DE] cursor-pointer"
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-[var(--nap-text-main)] cursor-pointer"
                 >
                   Cancel
                 </button>

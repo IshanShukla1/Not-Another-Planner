@@ -62,7 +62,7 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
           </span>
           The List
         </div>
-        <span className="text-[11px] text-[#8DA899] tabular-nums">{openCount} open</span>
+        <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">{openCount} open</span>
       </div>
 
       <form onSubmit={handleAdd} className="mb-2">
@@ -78,8 +78,8 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
       <ul className="flex-1 space-y-0 overflow-y-auto pr-0.5">
         {sorted.length === 0 ? (
           <li className="py-6 text-center">
-            <div className="text-xs font-medium text-[#8DA899]">No tasks yet</div>
-            <div className="text-[11px] text-[#657E70] mt-0.5">Add your first task above.</div>
+            <div className="text-xs font-medium text-[var(--nap-text-secondary)]">No tasks yet</div>
+            <div className="text-[11px] text-[var(--nap-text-muted)] mt-0.5">Add your first task above.</div>
           </li>
         ) : (
           sorted.map((item) => (
@@ -93,15 +93,15 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
                 onClick={() => void toggleItem(item)}
                 className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border cursor-pointer transition-all ${
                   item.completed
-                    ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810]'
-                    : 'border-[#8AA797]/55 hover:border-[#91F0A9]'
+                    ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)]'
+                    : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
                 }`}
               >
                 {item.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
               </button>
               <span
                 className={`flex-1 truncate text-[13px] ${
-                  item.completed ? 'line-through text-[#657E70]' : 'text-[#E5F2E7]'
+                  item.completed ? 'line-through text-[var(--nap-text-muted)]' : 'text-[var(--nap-text-main)]'
                 }`}
               >
                 {item.title}
@@ -113,7 +113,7 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
                     title="Move to Today's Plan"
                     aria-label={`Move ${item.title} to today`}
                     onClick={() => void promoteToToday(item)}
-                    className="rounded p-0.5 text-[#91F0A9] hover:bg-[#55D98A]/15 cursor-pointer"
+                    className="rounded p-0.5 text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/15 cursor-pointer"
                   >
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </button>
@@ -123,7 +123,7 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
                   title="Delete"
                   aria-label={`Delete ${item.title}`}
                   onClick={() => void deleteItem(item.id)}
-                  className="rounded p-0.5 text-[#7D9889] hover:text-[#EAB4BF] cursor-pointer"
+                  className="rounded p-0.5 text-[var(--nap-text-muted)] hover:text-[#EAB4BF] cursor-pointer"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>

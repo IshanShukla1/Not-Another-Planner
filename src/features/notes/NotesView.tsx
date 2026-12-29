@@ -130,7 +130,7 @@ export function NotesView() {
             type="button"
             onClick={() => setMode('notes')}
             className={`rounded-full px-4 py-1 font-semibold cursor-pointer transition-all ${
-              mode === 'notes' ? 'nap-nav-active' : 'text-[#9BAFA3] hover:text-white'
+              mode === 'notes' ? 'nap-nav-active' : 'text-[var(--nap-text-secondary)] hover:text-white'
             }`}
           >
             Notes
@@ -139,7 +139,7 @@ export function NotesView() {
             type="button"
             onClick={() => setMode('reading')}
             className={`rounded-full px-4 py-1 font-semibold cursor-pointer transition-all ${
-              mode === 'reading' ? 'nap-nav-active' : 'text-[#9BAFA3] hover:text-white'
+              mode === 'reading' ? 'nap-nav-active' : 'text-[var(--nap-text-secondary)] hover:text-white'
             }`}
           >
             Reading Room
@@ -185,7 +185,7 @@ export function NotesView() {
         <section className="lg:col-span-4 nap-card p-4 flex flex-col gap-3">
           <div className="flex items-center justify-between gap-2">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6F8A7B]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--nap-text-muted)]" />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -211,8 +211,8 @@ export function NotesView() {
                 onClick={() => setCategory(cat)}
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold cursor-pointer transition-colors ${
                   category === cat
-                    ? 'bg-[#EEF5EE] text-[#071B14]'
-                    : 'bg-white/[0.04] text-[#9BAFA3] hover:text-white'
+                    ? 'bg-[var(--nap-accent-soft)] text-[var(--nap-bg-canvas)]'
+                    : 'bg-white/[0.04] text-[var(--nap-text-secondary)] hover:text-white'
                 }`}
               >
                 {cat}
@@ -222,7 +222,7 @@ export function NotesView() {
               type="button"
               onClick={() => setShowArchived((v) => !v)}
               className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer ${
-                showArchived ? 'bg-[#EAB4BF]/25 text-[#EAB4BF]' : 'text-[#7D9889] hover:text-white'
+                showArchived ? 'bg-[#EAB4BF]/25 text-[#EAB4BF]' : 'text-[var(--nap-text-muted)] hover:text-white'
               }`}
             >
               <Archive className="h-3 w-3" />
@@ -233,11 +233,11 @@ export function NotesView() {
           <ul className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
             {filtered.length === 0 ? (
               <li className="py-10 text-center space-y-1">
-                <div className="text-xs font-medium text-[#8DA899]">
+                <div className="text-xs font-medium text-[var(--nap-text-secondary)]">
                   {notes.length === 0 ? 'No notes yet' : 'No notes match your filter.'}
                 </div>
                 {notes.length === 0 && (
-                  <div className="text-[11px] text-[#657E70]">Capture your first thought above.</div>
+                  <div className="text-[11px] text-[var(--nap-text-muted)]">Capture your first thought above.</div>
                 )}
               </li>
             ) : (
@@ -250,20 +250,20 @@ export function NotesView() {
                       onClick={() => setSelectedId(n.id)}
                       className={`w-full rounded-xl border p-3 text-left transition-all cursor-pointer ${
                         active
-                          ? 'border-[#91F0A9]/55 bg-[#55D98A]/12'
+                          ? 'border-[var(--nap-accent-bright)]/55 bg-[var(--nap-accent)]/12'
                           : 'border-white/[0.07] bg-black/20 hover:border-white/20'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#F0F6EF] truncate">
+                        <span className="text-xs font-semibold text-[var(--nap-text-main)] truncate">
                           {n.title || 'Untitled note'}
                         </span>
-                        {n.pinned && <Pin className="h-3 w-3 text-[#91F0A9] shrink-0 fill-[#91F0A9]" />}
+                        {n.pinned && <Pin className="h-3 w-3 text-[var(--nap-accent-bright)] shrink-0 fill-[var(--nap-accent-bright)]" />}
                       </div>
-                      <p className="mt-1 text-[11px] text-[#8DA899] line-clamp-2">
+                      <p className="mt-1 text-[11px] text-[var(--nap-text-secondary)] line-clamp-2">
                         {n.content || 'Empty note...'}
                       </p>
-                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#657E70]">
+                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--nap-text-muted)]">
                         <span>{n.category}</span>
                         <span>{n.updatedAt.slice(0, 10)}</span>
                       </div>
@@ -284,7 +284,7 @@ export function NotesView() {
                   <select
                     value={selectedNote.category}
                     onChange={(e) => void updateNote(selectedNote.id, { category: e.target.value })}
-                    className="nap-pill-input rounded-full px-3 py-1 text-xs bg-[#071B14]"
+                    className="nap-pill-input rounded-full px-3 py-1 text-xs bg-[var(--nap-bg-canvas)]"
                   >
                     {NOTE_CATEGORIES.filter((c) => c !== 'All').map((c) => (
                       <option key={c} value={c}>
@@ -293,7 +293,7 @@ export function NotesView() {
                     ))}
                   </select>
                   {saveState === 'saved' && (
-                    <span className="inline-flex items-center gap-1 text-[11px] text-[#91F0A9]">
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[var(--nap-accent-bright)]">
                       <Check className="h-3 w-3" /> Saved
                     </span>
                   )}
@@ -303,7 +303,7 @@ export function NotesView() {
                   <button
                     type="button"
                     onClick={() => void convertToTask(selectedNote)}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#55D98A]/30 bg-[#55D98A]/10 px-3 py-1 text-xs font-medium text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--nap-accent)]/30 bg-[var(--nap-accent)]/10 px-3 py-1 text-xs font-medium text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/20 cursor-pointer"
                   >
                     <ArrowUpRight className="h-3.5 w-3.5" />
                     To Task
@@ -313,8 +313,8 @@ export function NotesView() {
                     onClick={() => void updateNote(selectedNote.id, { pinned: !selectedNote.pinned })}
                     className={`rounded-full border p-1.5 cursor-pointer ${
                       selectedNote.pinned
-                        ? 'border-[#91F0A9] bg-[#55D98A]/20 text-[#91F0A9]'
-                        : 'border-white/10 text-[#9BAFA3] hover:text-white'
+                        ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)]/20 text-[var(--nap-accent-bright)]'
+                        : 'border-white/10 text-[var(--nap-text-secondary)] hover:text-white'
                     }`}
                     title={selectedNote.pinned ? 'Unpin' : 'Pin'}
                   >
@@ -323,7 +323,7 @@ export function NotesView() {
                   <button
                     type="button"
                     onClick={() => void updateNote(selectedNote.id, { archived: !selectedNote.archived })}
-                    className="rounded-full border border-white/10 p-1.5 text-[#9BAFA3] hover:text-white cursor-pointer"
+                    className="rounded-full border border-white/10 p-1.5 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
                     title={selectedNote.archived ? 'Restore' : 'Archive'}
                   >
                     <Archive className="h-3.5 w-3.5" />
@@ -331,7 +331,7 @@ export function NotesView() {
                   <button
                     type="button"
                     onClick={() => void deleteNote(selectedNote.id)}
-                    className="rounded-full border border-white/10 p-1.5 text-[#9BAFA3] hover:text-[#EAB4BF] cursor-pointer"
+                    className="rounded-full border border-white/10 p-1.5 text-[var(--nap-text-secondary)] hover:text-[#EAB4BF] cursor-pointer"
                     title="Delete note"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -343,19 +343,19 @@ export function NotesView() {
                 value={selectedNote.title}
                 onChange={(e) => void updateNote(selectedNote.id, { title: e.target.value })}
                 placeholder="Note title..."
-                className="mt-4 bg-transparent font-display text-3xl font-bold text-[#F5FAF5] placeholder:text-[#556E61] focus:outline-none"
+                className="mt-4 bg-transparent font-display text-3xl font-bold text-[var(--nap-text-main)] placeholder:text-[#556E61] focus:outline-none"
               />
               <textarea
                 value={selectedNote.content}
                 onChange={(e) => void updateNote(selectedNote.id, { content: e.target.value })}
                 placeholder="Write freely — autosaved to local IndexedDB..."
-                className="mt-3 flex-1 min-h-[320px] resize-none bg-transparent text-sm leading-relaxed text-[#DCE9DE] placeholder:text-[#556E61] focus:outline-none"
+                className="mt-3 flex-1 min-h-[320px] resize-none bg-transparent text-sm leading-relaxed text-[var(--nap-text-main)] placeholder:text-[#556E61] focus:outline-none"
               />
             </>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center text-center gap-3 py-16">
-              <FileText className="h-10 w-10 text-[#55D98A]/45" />
-              <p className="text-sm text-[#9BAFA3]">Select a note or create a fresh one.</p>
+              <FileText className="h-10 w-10 text-[var(--nap-accent)]/45" />
+              <p className="text-sm text-[var(--nap-text-secondary)]">Select a note or create a fresh one.</p>
               <button
                 type="button"
                 onClick={() => void createNote()}

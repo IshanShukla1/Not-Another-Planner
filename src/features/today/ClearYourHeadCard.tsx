@@ -169,7 +169,7 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
           </span>
           Clear Your Head
         </div>
-        <span className="text-[11px] text-[#7D9889]">one thought per line</span>
+        <span className="text-[11px] text-[var(--nap-text-muted)]">one thought per line</span>
       </div>
 
       <textarea
@@ -189,8 +189,8 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
             aria-label="Dictate thought"
             className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all cursor-pointer ${
               listening
-                ? 'border-[#91F0A9] bg-[#55D98A]/30 text-[#F0F6EF] shadow-[0_0_12px_rgba(85,217,138,0.6)]'
-                : 'border-white/12 bg-white/5 text-[#9BAFA3] hover:text-[#F0F6EF] hover:border-[#55D98A]/35'
+                ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)]/30 text-[var(--nap-text-main)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.6)]'
+                : 'border-white/12 bg-white/5 text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] hover:border-[var(--nap-accent)]/35'
             }`}
           >
             <Mic className="h-3.5 w-3.5" />
@@ -200,7 +200,7 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
               key={chip}
               type="button"
               onClick={() => void persistDraft(text ? `${text.trimEnd()}\n${chip}` : chip)}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#9BAFA3] hover:border-[#55D98A]/35 hover:text-[#E5F3E9] cursor-pointer transition-colors"
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent)]/35 hover:text-[#E5F3E9] cursor-pointer transition-colors"
             >
               {chip}
             </button>

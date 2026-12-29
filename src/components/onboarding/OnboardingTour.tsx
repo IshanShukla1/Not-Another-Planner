@@ -166,7 +166,7 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
       {/* Compact guided tour popover */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="fixed z-10 w-[calc(100vw-32px)] max-w-[360px] rounded-2xl border border-[#91F0A9]/35 bg-[#0A2017]/95 backdrop-blur-xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.8)] transition-all duration-300"
+        className="fixed z-10 w-[calc(100vw-32px)] max-w-[360px] rounded-2xl border border-[var(--nap-accent-bright)]/35 bg-[var(--nap-bg-modal)]/95 backdrop-blur-xl p-5 shadow-[0_24px_64px_rgba(0,0,0,0.8)] transition-all duration-300"
         style={{ left: `${left}px`, top: `${top}px` }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -175,10 +175,10 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
               <Icon className="h-3.5 w-3.5" />
             </span>
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#91F0A9] tabular-nums">
+              <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--nap-accent-bright)] tabular-nums">
                 Step {stepIdx + 1} / {TOUR_STEPS.length}
               </div>
-              <h2 className="font-display text-xl font-bold uppercase tracking-wide text-[#F5FAF5] leading-tight">
+              <h2 className="font-display text-xl font-bold uppercase tracking-wide text-[var(--nap-text-main)] leading-tight">
                 {step.title}
               </h2>
             </div>
@@ -187,7 +187,7 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
             type="button"
             onClick={onComplete}
             aria-label="Skip tutorial"
-            className="rounded-lg p-1 text-[#8DA899] hover:text-white cursor-pointer"
+            className="rounded-lg p-1 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -205,9 +205,9 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
               onClick={() => setStepIdx(idx)}
               className={`h-1.5 rounded-full transition-all cursor-pointer ${
                 idx === stepIdx
-                  ? 'w-6 bg-[#91F0A9]'
+                  ? 'w-6 bg-[var(--nap-accent-bright)]'
                   : idx < stepIdx
-                    ? 'w-2.5 bg-[#55D98A]/65'
+                    ? 'w-2.5 bg-[var(--nap-accent)]/65'
                     : 'w-2 bg-white/15 hover:bg-white/30'
               }`}
             />
@@ -218,7 +218,7 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
           <button
             type="button"
             onClick={onComplete}
-            className="text-xs font-medium text-[#8DA899] hover:text-[#F0F6EF] cursor-pointer"
+            className="text-xs font-medium text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] cursor-pointer"
           >
             Skip tutorial
           </button>
@@ -228,7 +228,7 @@ export function OnboardingTour({ open, onNavigate, onComplete }: OnboardingTourP
               <button
                 type="button"
                 onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[#DCE9DE] hover:bg-white/10 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[var(--nap-text-main)] hover:bg-white/10 cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Back

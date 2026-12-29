@@ -44,7 +44,7 @@ export function OneLineADayCard({ todayKey, entries }: OneLineADayCardProps) {
           </span>
           One Line a Day
         </div>
-        {savedFlag && <span className="text-[10px] text-[#91F0A9]">Saved</span>}
+        {savedFlag && <span className="text-[10px] text-[var(--nap-accent-bright)]">Saved</span>}
       </div>
 
       <input
@@ -57,7 +57,7 @@ export function OneLineADayCard({ todayKey, entries }: OneLineADayCardProps) {
 
       <ul className="mt-3 space-y-2 flex-1 overflow-y-auto">
         {recent.length === 0 ? (
-          <li className="text-xs text-[#6F8A7B]">Your daily lines will appear here.</li>
+          <li className="text-xs text-[var(--nap-text-muted)]">Your daily lines will appear here.</li>
         ) : (
           recent.map((entry) => (
             <li key={entry.date} className="text-xs leading-snug text-[#B9CEC0]">

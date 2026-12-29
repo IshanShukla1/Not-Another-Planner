@@ -69,7 +69,7 @@ export function TopThreeCard({ items, todayKey }: TopThreeCardProps) {
           </span>
           Top 3
         </div>
-        <span className="text-[11px] font-medium text-[#7D9889] tabular-nums">{doneCount}/3</span>
+        <span className="text-[11px] font-medium text-[var(--nap-text-muted)] tabular-nums">{doneCount}/3</span>
       </div>
 
       <ul className="flex flex-1 flex-col justify-center divide-y divide-white/[0.06]">
@@ -84,8 +84,8 @@ export function TopThreeCard({ items, todayKey }: TopThreeCardProps) {
                 onClick={() => void toggleSlot(slot, idx)}
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                   slot?.completed
-                    ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810] shadow-[0_0_10px_rgba(85,217,138,0.5)]'
-                    : 'border-[#8AA797]/55 hover:border-[#91F0A9]'
+                    ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_10px_rgba(var(--nap-accent-rgb),0.5)]'
+                    : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
                 }`}
               >
                 {slot?.completed && <Check className="h-3 w-3 stroke-[3]" />}
@@ -114,8 +114,8 @@ export function TopThreeCard({ items, todayKey }: TopThreeCardProps) {
                     slot?.completed
                       ? 'text-[#6D8779] line-through'
                       : slot
-                        ? 'text-[#E7F3EA] hover:text-[#91F0A9]'
-                        : 'text-[#6D8779] hover:text-[#9BAFA3]'
+                        ? 'text-[var(--nap-text-main)] hover:text-[var(--nap-accent-bright)]'
+                        : 'text-[#6D8779] hover:text-[var(--nap-text-secondary)]'
                   }`}
                 >
                   {slot?.title ?? PLACEHOLDERS[idx]}

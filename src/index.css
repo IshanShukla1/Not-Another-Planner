@@ -2,27 +2,48 @@
 
 :root {
   --nap-bg-deep: #04100b;
-  --nap-bg-canvas: #05130e;
-  --nap-card-top: rgba(16, 40, 31, 0.92);
-  --nap-card-bottom: rgba(9, 25, 19, 0.96);
-  --nap-card-border: rgba(118, 196, 146, 0.15);
-  --nap-card-border-hover: rgba(118, 216, 152, 0.25);
-  --nap-header-bg: rgba(5, 19, 14, 0.84);
-  --nap-glow-tl: rgba(72, 204, 118, 0.36);
-  --nap-glow-br: rgba(62, 190, 108, 0.18);
-  --nap-glow-c: rgba(85, 217, 138, 0.05);
-  --nap-hero-a: rgba(96, 230, 136, 0.56);
-  --nap-hero-b: rgba(44, 150, 84, 0.44);
-  --nap-hero-c: rgba(16, 56, 36, 0.86);
-  --nap-hero-d: rgba(10, 34, 23, 0.96);
-  --nap-hero-border: rgba(145, 240, 169, 0.34);
+  --nap-bg-canvas: #061510;
+  --nap-bg-modal: #0b2018;
+  --nap-header-bg: rgba(6, 21, 16, 0.84);
+  --nap-card-top: rgba(16, 42, 32, 0.84);
+  --nap-card-bottom: rgba(9, 25, 19, 0.92);
+  --nap-card-border: rgba(124, 210, 156, 0.18);
+  --nap-card-border-hover: rgba(124, 210, 156, 0.30);
+  --nap-glass-blur: 16px;
+  --nap-glass-specular: rgba(255, 255, 255, 0.075);
+  --nap-glass-shadow: rgba(0, 0, 0, 0.82);
+  --nap-glow-tl: rgba(72, 204, 118, 0.34);
+  --nap-glow-br: rgba(52, 184, 120, 0.17);
+  --nap-glow-c: rgba(85, 217, 138, 0.055);
+  --nap-tod-overlay: rgba(0, 0, 0, 0);
+  --nap-tod-brightness: 1;
+  --nap-hero-a: rgba(92, 224, 136, 0.52);
+  --nap-hero-b: rgba(40, 148, 84, 0.42);
+  --nap-hero-c: rgba(15, 56, 36, 0.86);
+  --nap-hero-d: rgba(9, 32, 22, 0.96);
+  --nap-hero-border: rgba(145, 240, 169, 0.36);
   --nap-accent: #55d98a;
   --nap-accent-bright: #91f0a9;
   --nap-accent-rgb: 85, 217, 138;
   --nap-accent-soft: #d8f9e1;
+  --nap-accent-ink: #061a11;
   --nap-text-main: #f0f6ef;
-  --nap-text-secondary: #9bafa3;
-  --nap-text-muted: #657e70;
+  --nap-text-secondary: #9cb3a5;
+  --nap-text-muted: #698374;
+  --nap-hm-0: rgba(29, 50, 40, 0.72);
+  --nap-hm-1: #2c6140;
+  --nap-hm-2: #3f9158;
+  --nap-hm-3: #67d88a;
+  --nap-hm-4: #dcfce3;
+  --nap-node-fill: rgba(11, 34, 25, 0.92);
+  --nap-root-grad-a: #f7fcf7;
+  --nap-root-grad-b: #e5fbe9;
+  --nap-root-grad-c: #b7f2c7;
+  --nap-root-ink: #072015;
+  --font-display: "Barlow Condensed", "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --nap-display-tracking: 0.04em;
+  --nap-label-tracking: 0.11em;
 }
 
 @theme {
@@ -50,12 +71,22 @@
     background-color: var(--nap-bg-deep);
     color: var(--nap-text-main);
     color-scheme: dark;
-    transition: background-color 700ms ease, color 500ms ease;
+    transition: background-color 420ms ease, color 320ms ease;
+  }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: var(--nap-display-tracking);
+  }
+
+  ::selection {
+    background-color: rgba(var(--nap-accent-rgb), 0.30);
+    color: var(--nap-text-main);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgba(var(--nap-accent-rgb), 0.25) transparent;
+    scrollbar-color: rgba(var(--nap-accent-rgb), 0.28) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -68,22 +99,32 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background: rgba(var(--nap-accent-rgb), 0.22);
+    background: rgba(var(--nap-accent-rgb), 0.24);
     border-radius: 9999px;
   }
 
   *::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--nap-accent-rgb), 0.42);
+    background: rgba(var(--nap-accent-rgb), 0.44);
   }
 }
 
-/* Signature atmospheric forest-emerald ambient backdrop adapted by time-of-day & day-of-week */
+/* Signature atmospheric dark glass canvas with coordinated theme + time-of-day veil */
 .app-canvas {
   position: relative;
   min-height: 100vh;
   background-color: var(--nap-bg-canvas);
   overflow-x: clip;
-  transition: background-color 800ms ease;
+  transition: background-color 450ms ease;
+}
+
+.app-canvas::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-color: var(--nap-tod-overlay);
+  transition: background-color 500ms ease;
 }
 
 .app-canvas.glow-on::before {
@@ -92,47 +133,71 @@
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  transition: opacity 600ms ease;
+  filter: brightness(var(--nap-tod-brightness));
+  transition: opacity 400ms ease, filter 500ms ease;
   background:
-    radial-gradient(720px 480px at 8% -2%, var(--nap-glow-tl) 0%, rgba(var(--nap-accent-rgb), 0.12) 42%, transparent 72%),
-    radial-gradient(660px 540px at 94% 92%, var(--nap-glow-br) 0%, rgba(var(--nap-accent-rgb), 0.06) 50%, transparent 76%),
-    radial-gradient(500px 360px at 52% 45%, var(--nap-glow-c) 0%, transparent 70%);
+    radial-gradient(760px 500px at 8% -2%, var(--nap-glow-tl) 0%, rgba(var(--nap-accent-rgb), 0.11) 42%, transparent 72%),
+    radial-gradient(680px 540px at 94% 92%, var(--nap-glow-br) 0%, rgba(var(--nap-accent-rgb), 0.05) 50%, transparent 76%),
+    radial-gradient(520px 380px at 52% 45%, var(--nap-glow-c) 0%, transparent 70%);
 }
 
 .nap-header {
   background-color: var(--nap-header-bg);
-  border-bottom: 1px solid rgba(var(--nap-accent-rgb), 0.12);
-  transition: background-color 700ms ease, border-color 600ms ease;
+  backdrop-filter: blur(var(--nap-glass-blur));
+  -webkit-backdrop-filter: blur(var(--nap-glass-blur));
+  border-bottom: 1px solid rgba(var(--nap-accent-rgb), 0.14);
+  transition: background-color 420ms ease, border-color 350ms ease, backdrop-filter 350ms ease;
 }
 
-/* Primary bento card surface */
+/* Primary frosted glass card surface */
 .nap-card {
   position: relative;
   background: linear-gradient(165deg, var(--nap-card-top) 0%, var(--nap-card-bottom) 100%);
+  backdrop-filter: blur(var(--nap-glass-blur));
+  -webkit-backdrop-filter: blur(var(--nap-glass-blur));
   border: 1px solid var(--nap-card-border);
   border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(210, 255, 224, 0.06),
-    0 10px 30px -18px rgba(0, 0, 0, 0.85);
-  transition: border-color 220ms ease, box-shadow 220ms ease, background 700ms ease;
+    inset 0 1px 0 var(--nap-glass-specular),
+    0 12px 32px -18px var(--nap-glass-shadow);
+  transition: border-color 220ms ease, box-shadow 300ms ease, background 420ms ease, backdrop-filter 320ms ease;
 }
 
 .nap-card:hover {
   border-color: var(--nap-card-border-hover);
 }
 
-/* Prominent emerald gradient hero cards (Date Hero, Year Hero, Word of Year) */
+@supports not (backdrop-filter: blur(1px)) {
+  .nap-card,
+  .nap-header {
+    background-color: var(--nap-bg-modal);
+  }
+}
+
+/* Prominent gradient hero cards */
 .nap-card-hero {
   position: relative;
   background:
     radial-gradient(120% 130% at 15% 15%, var(--nap-hero-a) 0%, var(--nap-hero-b) 42%, var(--nap-hero-c) 85%, var(--nap-hero-d) 100%);
+  backdrop-filter: blur(var(--nap-glass-blur));
+  -webkit-backdrop-filter: blur(var(--nap-glass-blur));
   border: 1px solid var(--nap-hero-border);
   border-radius: 16px;
   box-shadow:
-    inset 0 1px 0 rgba(220, 255, 230, 0.28),
-    0 0 40px -14px rgba(var(--nap-accent-rgb), 0.45),
-    0 16px 36px -20px rgba(0, 0, 0, 0.8);
-  transition: border-color 600ms ease, box-shadow 600ms ease, background 700ms ease;
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 0 42px -14px rgba(var(--nap-accent-rgb), 0.44),
+    0 16px 36px -20px var(--nap-glass-shadow);
+  transition: border-color 360ms ease, box-shadow 360ms ease, background 450ms ease;
+}
+
+.nap-modal {
+  background-color: var(--nap-bg-modal);
+  border: 1px solid var(--nap-card-border-hover);
+  box-shadow:
+    inset 0 1px 0 var(--nap-glass-specular),
+    0 24px 64px -16px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(var(--nap-glass-blur));
+  -webkit-backdrop-filter: blur(var(--nap-glass-blur));
 }
 
 .nap-card-label {
@@ -142,7 +207,7 @@
   font-family: var(--font-display);
   font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: var(--nap-label-tracking);
   text-transform: uppercase;
   color: var(--nap-text-main);
 }
@@ -155,27 +220,27 @@
   height: 22px;
   border-radius: 9999px;
   background: linear-gradient(135deg, var(--nap-accent-bright), var(--nap-accent));
-  color: #061811;
+  color: var(--nap-accent-ink);
   box-shadow: 0 0 14px rgba(var(--nap-accent-rgb), 0.42);
   flex-shrink: 0;
-  transition: background 600ms ease, box-shadow 600ms ease;
+  transition: background 360ms ease, box-shadow 360ms ease, color 300ms ease;
 }
 
 .nap-glow-btn {
-  background: linear-gradient(180deg, #f4faf4 0%, var(--nap-accent-soft) 100%);
-  color: #061b12;
+  background: linear-gradient(180deg, #f7faf8 0%, var(--nap-accent-soft) 100%);
+  color: var(--nap-accent-ink);
   font-weight: 600;
   box-shadow:
-    0 0 20px rgba(var(--nap-accent-rgb), 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  transition: transform 120ms ease, box-shadow 200ms ease, filter 150ms ease, background 600ms ease;
+    0 0 20px rgba(var(--nap-accent-rgb), 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition: transform 120ms ease, box-shadow 220ms ease, filter 150ms ease, background 360ms ease;
 }
 
 .nap-glow-btn:hover {
   filter: brightness(1.05);
   box-shadow:
-    0 0 28px rgba(var(--nap-accent-rgb), 0.78),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 0 28px rgba(var(--nap-accent-rgb), 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
 }
 
 .nap-glow-btn:active {
@@ -183,21 +248,21 @@
 }
 
 .nap-pill-input {
-  background: rgba(5, 17, 13, 0.65);
-  border: 1px solid rgba(var(--nap-accent-rgb), 0.16);
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(var(--nap-accent-rgb), 0.18);
   color: var(--nap-text-main);
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .nap-pill-input:focus {
   outline: none;
-  border-color: rgba(var(--nap-accent-rgb), 0.55);
-  box-shadow: 0 0 0 3px rgba(var(--nap-accent-rgb), 0.14);
+  border-color: rgba(var(--nap-accent-rgb), 0.62);
+  box-shadow: 0 0 0 3px rgba(var(--nap-accent-rgb), 0.16);
 }
 
 .nap-nav-active {
-  background: linear-gradient(180deg, #f4faf4 0%, var(--nap-accent-soft) 100%);
-  color: #071b14;
+  background: linear-gradient(180deg, #f7faf8 0%, var(--nap-accent-soft) 100%);
+  color: var(--nap-accent-ink);
   box-shadow: 0 0 18px rgba(var(--nap-accent-rgb), 0.44);
 }
 
@@ -205,7 +270,17 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* React Flow overrides for seamless dark emerald mind-map canvas */
+/* Global accessible focus ring derived from active theme */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid rgba(var(--nap-accent-rgb), 0.65);
+  outline-offset: 2px;
+}
+
+/* React Flow overrides for seamless themed mind-map canvas */
 .react-flow__pane {
   cursor: grab;
 }
@@ -213,8 +288,8 @@
   cursor: grabbing;
 }
 .react-flow__controls {
-  background: rgba(10, 29, 22, 0.92) !important;
-  border: 1px solid rgba(var(--nap-accent-rgb), 0.22) !important;
+  background: var(--nap-bg-modal) !important;
+  border: 1px solid var(--nap-card-border-hover) !important;
   border-radius: 12px !important;
   overflow: hidden;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
@@ -222,8 +297,8 @@
 .react-flow__controls-button {
   background: transparent !important;
   border-bottom: 1px solid rgba(var(--nap-accent-rgb), 0.14) !important;
-  color: #dce9de !important;
-  fill: #dce9de !important;
+  color: var(--nap-text-main) !important;
+  fill: var(--nap-text-main) !important;
 }
 .react-flow__controls-button:hover {
   background: rgba(var(--nap-accent-rgb), 0.16) !important;

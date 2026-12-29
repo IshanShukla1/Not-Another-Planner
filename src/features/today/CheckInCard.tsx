@@ -33,10 +33,10 @@ function SignalBars({ level, active }: { level: number; active: boolean }) {
           className={`w-[2.5px] rounded-full transition-colors ${
             bar <= level
               ? active
-                ? 'bg-[#071B14]'
-                : 'bg-[#91F0A9]'
+                ? 'bg-[var(--nap-bg-canvas)]'
+                : 'bg-[var(--nap-accent-bright)]'
               : active
-                ? 'bg-[#071B14]/25'
+                ? 'bg-[var(--nap-bg-canvas)]/25'
                 : 'bg-white/20'
           }`}
         />
@@ -66,7 +66,7 @@ export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
 
       <div className="space-y-3 flex-1 flex flex-col justify-center">
         <div>
-          <div className="text-[11px] font-medium text-[#8DA899] mb-1.5">Mood</div>
+          <div className="text-[11px] font-medium text-[var(--nap-text-secondary)] mb-1.5">Mood</div>
           <div className="grid grid-cols-5 gap-1">
             {MOODS.map((m) => {
               const active = mood === m.value;
@@ -78,8 +78,8 @@ export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
                   onClick={() => void save(active ? null : m.value, energy)}
                   className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-1.5 transition-all cursor-pointer ${
                     active
-                      ? 'border-[#EEF5EE] bg-[#91F0A9] text-[#061A11] shadow-[0_0_16px_rgba(145,240,169,0.55)]'
-                      : 'border-white/10 bg-white/[0.03] text-[#9BAFA3] hover:border-[#55D98A]/35 hover:text-[#F0F6EF]'
+                      ? 'border-[var(--nap-accent-soft)] bg-[var(--nap-accent-bright)] text-[var(--nap-accent-ink)] shadow-[0_0_16px_rgba(var(--nap-accent-rgb),0.55)]'
+                      : 'border-white/10 bg-white/[0.03] text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent)]/35 hover:text-[var(--nap-text-main)]'
                   }`}
                 >
                   <SignalBars level={m.value} active={active} />
@@ -91,7 +91,7 @@ export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
         </div>
 
         <div>
-          <div className="text-[11px] font-medium text-[#8DA899] mb-1.5">Energy</div>
+          <div className="text-[11px] font-medium text-[var(--nap-text-secondary)] mb-1.5">Energy</div>
           <div className="grid grid-cols-5 gap-1">
             {ENERGIES.map((e) => {
               const active = energy === e.value;
@@ -103,8 +103,8 @@ export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
                   onClick={() => void save(mood, active ? null : e.value)}
                   className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-1.5 transition-all cursor-pointer ${
                     active
-                      ? 'border-[#EEF5EE] bg-[#91F0A9] text-[#061A11] shadow-[0_0_16px_rgba(145,240,169,0.55)]'
-                      : 'border-white/10 bg-white/[0.03] text-[#9BAFA3] hover:border-[#55D98A]/35 hover:text-[#F0F6EF]'
+                      ? 'border-[var(--nap-accent-soft)] bg-[var(--nap-accent-bright)] text-[var(--nap-accent-ink)] shadow-[0_0_16px_rgba(var(--nap-accent-rgb),0.55)]'
+                      : 'border-white/10 bg-white/[0.03] text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent)]/35 hover:text-[var(--nap-text-main)]'
                   }`}
                 >
                   <SignalBars level={e.value} active={active} />

@@ -77,7 +77,7 @@ export function WordOfYearCard({ year, word, featuredGoal, onOpenYear }: WordOfY
               setEditingWord(true);
             }}
             title="Click to set your word of the year"
-            className="mt-0.5 block text-left font-display text-[36px] sm:text-[42px] font-extrabold leading-[0.92] uppercase tracking-[0.03em] text-[#F7FCF7] drop-shadow-[0_2px_16px_rgba(255,255,255,0.22)] cursor-pointer"
+            className="mt-0.5 block text-left font-display text-[36px] sm:text-[42px] font-extrabold leading-[0.92] uppercase tracking-[0.03em] text-[var(--nap-root-grad-a)] drop-shadow-[0_2px_16px_rgba(255,255,255,0.22)] cursor-pointer"
           >
             {word || 'SET WORD'}
           </button>

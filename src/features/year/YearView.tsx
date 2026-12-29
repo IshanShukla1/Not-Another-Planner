@@ -324,7 +324,7 @@ export function YearView({ settings }: YearViewProps) {
                       setWordDraft(settings.wordOfTheYear);
                       setEditingWord(true);
                     }}
-                    className="mt-1 font-display text-5xl sm:text-6xl font-extrabold uppercase leading-none tracking-wide text-[#F7FCF7] cursor-pointer text-left"
+                    className="mt-1 font-display text-5xl sm:text-6xl font-extrabold uppercase leading-none tracking-wide text-[var(--nap-root-grad-a)] cursor-pointer text-left"
                   >
                     {settings.wordOfTheYear || 'SET YOUR WORD'}
                   </button>
@@ -332,15 +332,15 @@ export function YearView({ settings }: YearViewProps) {
               </div>
 
               <div className="text-right">
-                <div className="font-display text-3xl font-bold text-[#F5FAF5] tabular-nums">
+                <div className="font-display text-3xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {completedGoalsCount}/{goals.length}
                 </div>
-                <div className="text-[11px] text-[#D2F0DA]">goals done</div>
+                <div className="text-[11px] text-white/75">goals done</div>
               </div>
             </div>
 
             <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs text-[#E4F7E9]">
+              <p className="text-xs text-white/85">
                 Your word, wheel, and {year} goals — synced live with Today and Week.
               </p>
               <button
@@ -363,15 +363,15 @@ export function YearView({ settings }: YearViewProps) {
                 </span>
                 Life Wheel Scores
               </div>
-              <span className="text-[11px] text-[#8DA899]">slide a bar or drag the wheel</span>
+              <span className="text-[11px] text-[var(--nap-text-secondary)]">slide a bar or drag the wheel</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
               {wheelItems.map((item) => (
                 <div key={item.id} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#E7F3EA]">{item.label}</span>
-                    <span className="font-display text-lg font-bold text-[#F3FAF3] tabular-nums leading-none">
+                    <span className="font-medium text-[var(--nap-text-main)]">{item.label}</span>
+                    <span className="font-display text-lg font-bold text-[var(--nap-text-main)] tabular-nums leading-none">
                       {item.score > 0 ? item.score : '—'}
                     </span>
                   </div>
@@ -387,8 +387,8 @@ export function YearView({ settings }: YearViewProps) {
                           onClick={() => void updateWheelScore(item, val)}
                           className={`h-2.5 rounded-[3px] transition-all cursor-pointer ${
                             filled
-                              ? 'bg-[#EEFBF0] shadow-[0_0_8px_rgba(145,240,169,0.75)]'
-                              : 'bg-[#294336]/75 hover:bg-[#3F6B54]'
+                              ? 'bg-[var(--nap-accent-soft)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.75)]'
+                              : 'bg-white/[0.10] hover:bg-[var(--nap-accent)]/35'
                           }`}
                         />
                       );
@@ -409,7 +409,7 @@ export function YearView({ settings }: YearViewProps) {
               </span>
               Life Wheel
             </div>
-            <span className="text-xs font-medium text-[#9BAFA3] tabular-nums">
+            <span className="text-xs font-medium text-[var(--nap-text-secondary)] tabular-nums">
               {wheelSummary.ratedCount > 0 ? `avg ${wheelSummary.average}` : 'not rated'}
             </span>
           </div>
@@ -421,11 +421,11 @@ export function YearView({ settings }: YearViewProps) {
             />
           </div>
 
-          <p className="text-xs text-[#9BAFA3]">
+          <p className="text-xs text-[var(--nap-text-secondary)]">
             {wheelSummary.lowest ? (
               <>
                 Lowest right now:{' '}
-                <strong className="text-[#F0F6EF]">{wheelSummary.lowest.label}</strong> ({wheelSummary.lowest.score}/10). Start there.
+                <strong className="text-[var(--nap-text-main)]">{wheelSummary.lowest.label}</strong> ({wheelSummary.lowest.score}/10). Start there.
               </>
             ) : (
               'Click any bar or drag on the wheel to rate your life areas.'
@@ -462,8 +462,8 @@ export function YearView({ settings }: YearViewProps) {
                   onClick={() => setCategoryFilter(cat)}
                   className={`rounded-full px-2.5 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
                     categoryFilter === cat
-                      ? 'bg-[#EEF5EE] text-[#071B14]'
-                      : 'bg-white/[0.04] text-[#9BAFA3] hover:text-white'
+                      ? 'bg-[var(--nap-accent-soft)] text-[var(--nap-bg-canvas)]'
+                      : 'bg-white/[0.04] text-[var(--nap-text-secondary)] hover:text-white'
                   }`}
                 >
                   {cat}
@@ -483,11 +483,11 @@ export function YearView({ settings }: YearViewProps) {
 
         {filteredGoals.length === 0 ? (
           <div className="rounded-xl border border-dashed border-white/10 py-10 flex flex-col items-center gap-2 text-center">
-            <p className="text-xs font-medium text-[#9BAFA3]">No goals yet for {year}.</p>
+            <p className="text-xs font-medium text-[var(--nap-text-secondary)]">No goals yet for {year}.</p>
             <button
               type="button"
               onClick={openCreateGoal}
-              className="inline-flex items-center gap-1 rounded-full border border-[#55D98A]/35 bg-[#55D98A]/10 px-3.5 py-1.5 text-xs font-semibold text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--nap-accent)]/35 bg-[var(--nap-accent)]/10 px-3.5 py-1.5 text-xs font-semibold text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/20 cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Define your first goal
@@ -500,7 +500,7 @@ export function YearView({ settings }: YearViewProps) {
               return (
                 <article
                   key={goal.id}
-                  className="rounded-2xl border border-white/10 bg-black/25 p-4 flex flex-col gap-3 hover:border-[#55D98A]/35 transition-colors"
+                  className="rounded-2xl border border-white/10 bg-black/25 p-4 flex flex-col gap-3 hover:border-[var(--nap-accent)]/35 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -510,7 +510,7 @@ export function YearView({ settings }: YearViewProps) {
                             P{goal.priorityRank}
                           </span>
                         )}
-                        <span className="rounded-full bg-[#55D98A]/15 border border-[#55D98A]/30 px-2 py-0.5 text-[10px] font-semibold text-[#91F0A9]">
+                        <span className="rounded-full bg-[var(--nap-accent)]/15 border border-[var(--nap-accent)]/30 px-2 py-0.5 text-[10px] font-semibold text-[var(--nap-accent-bright)]">
                           {goal.category}
                         </span>
                         {goal.status === 'optional' ? (
@@ -518,19 +518,19 @@ export function YearView({ settings }: YearViewProps) {
                             Optional
                           </span>
                         ) : goal.status === 'not_started' && pct === 0 ? (
-                          <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] text-[#9BAFA3]">
+                          <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] text-[var(--nap-text-secondary)]">
                             Not started
                           </span>
                         ) : null}
-                        <span className="text-[11px] text-[#7D9889] tabular-nums">
+                        <span className="text-[11px] text-[var(--nap-text-muted)] tabular-nums">
                           {goal.deadline ? `due ${goal.deadline}` : 'unconfirmed / open'}
                         </span>
                       </div>
-                      <h3 className={`text-sm font-semibold ${goal.completed ? 'line-through text-[#8FA899]' : 'text-[#F0F6EF]'}`}>
+                      <h3 className={`text-sm font-semibold ${goal.completed ? 'line-through text-[var(--nap-text-secondary)]' : 'text-[var(--nap-text-main)]'}`}>
                         {goal.title}
                       </h3>
                       {goal.description && (
-                        <p className="mt-0.5 text-xs text-[#9BAFA3]">{goal.description}</p>
+                        <p className="mt-0.5 text-xs text-[var(--nap-text-secondary)]">{goal.description}</p>
                       )}
                     </div>
 
@@ -540,15 +540,15 @@ export function YearView({ settings }: YearViewProps) {
                         title={goal.featured ? 'Pinned on Today card' : 'Pin to Today card'}
                         onClick={() => void setFeatured(goal)}
                         className={`rounded-lg p-1.5 cursor-pointer ${
-                          goal.featured ? 'text-[#91F0A9]' : 'text-[#657E70] hover:text-[#91F0A9]'
+                          goal.featured ? 'text-[var(--nap-accent-bright)]' : 'text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)]'
                         }`}
                       >
-                        <Star className={`h-4 w-4 ${goal.featured ? 'fill-[#91F0A9]' : ''}`} />
+                        <Star className={`h-4 w-4 ${goal.featured ? 'fill-[var(--nap-accent-bright)]' : ''}`} />
                       </button>
                       <button
                         type="button"
                         onClick={() => openEditGoal(goal)}
-                        className="rounded-lg px-2 py-1 text-[11px] text-[#9BAFA3] hover:bg-white/5 hover:text-white cursor-pointer"
+                        className="rounded-lg px-2 py-1 text-[11px] text-[var(--nap-text-secondary)] hover:bg-white/5 hover:text-white cursor-pointer"
                       >
                         Edit
                       </button>
@@ -558,12 +558,12 @@ export function YearView({ settings }: YearViewProps) {
                   {/* Progress bar */}
                   <div>
                     <div className="flex items-center justify-between text-[11px] mb-1">
-                      <span className="text-[#8DA899]">Progress</span>
-                      <span className="font-semibold text-[#91F0A9] tabular-nums">{pct}%</span>
+                      <span className="text-[var(--nap-text-secondary)]">Progress</span>
+                      <span className="font-semibold text-[var(--nap-accent-bright)] tabular-nums">{pct}%</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#55D98A] to-[#DCFFE5] transition-all duration-300"
+                        className="h-full rounded-full bg-gradient-to-r from-[var(--nap-accent)] to-[var(--nap-accent-soft)] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -578,13 +578,13 @@ export function YearView({ settings }: YearViewProps) {
                           onClick={() => void toggleMilestone(goal, ms.id)}
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border cursor-pointer ${
                             ms.completed
-                              ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810]'
-                              : 'border-white/30 hover:border-[#91F0A9]'
+                              ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)]'
+                              : 'border-white/30 hover:border-[var(--nap-accent-bright)]'
                           }`}
                         >
                           {ms.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
                         </button>
-                        <span className={ms.completed ? 'line-through text-[#6F8A7B]' : 'text-[#DCE9DE]'}>
+                        <span className={ms.completed ? 'line-through text-[var(--nap-text-muted)]' : 'text-[var(--nap-text-main)]'}>
                           {ms.title}
                         </span>
                       </li>
@@ -609,7 +609,7 @@ export function YearView({ settings }: YearViewProps) {
                     <button
                       type="button"
                       onClick={() => void addMilestone(goal)}
-                      className="rounded-lg border border-[#55D98A]/30 bg-[#55D98A]/10 px-2.5 py-1 text-xs font-medium text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+                      className="rounded-lg border border-[var(--nap-accent)]/30 bg-[var(--nap-accent)]/10 px-2.5 py-1 text-xs font-medium text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/20 cursor-pointer"
                     >
                       Add
                     </button>
@@ -631,53 +631,53 @@ export function YearView({ settings }: YearViewProps) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#55D98A]/30 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/30 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-2xl font-bold uppercase tracking-wide">
                 {selectedDay.date}
                 {selectedDay.date === getTodayKey() && (
-                  <span className="ml-2 text-xs text-[#91F0A9]">Today</span>
+                  <span className="ml-2 text-xs text-[var(--nap-accent-bright)]">Today</span>
                 )}
               </h3>
-              <button type="button" onClick={() => setSelectedDay(null)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setSelectedDay(null)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Habits</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Habits</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.habitsDone}/{selectedDay.habitsTotal}
                 </div>
               </div>
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Tasks Done</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Tasks Done</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.tasksDone}
                 </div>
               </div>
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Water</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Water</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.waterGlasses} glasses
                 </div>
               </div>
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Sleep</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Sleep</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.sleepHours > 0 ? `${selectedDay.sleepHours}h` : '—'}
                 </div>
               </div>
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Movement</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Movement</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.moveMinutes} min
                 </div>
               </div>
               <div className="rounded-xl bg-white/[0.04] p-3">
-                <div className="text-[#7D9889]">Reading</div>
-                <div className="font-display text-xl font-bold text-[#F0F6EF] tabular-nums">
+                <div className="text-[var(--nap-text-muted)]">Reading</div>
+                <div className="font-display text-xl font-bold text-[var(--nap-text-main)] tabular-nums">
                   {selectedDay.readingPages} pages
                 </div>
               </div>
@@ -686,7 +686,7 @@ export function YearView({ settings }: YearViewProps) {
               <button
                 type="button"
                 onClick={() => setSelectedDay(null)}
-                className="rounded-xl border border-white/15 px-4 py-1.5 text-xs text-[#DCE9DE] cursor-pointer"
+                className="rounded-xl border border-white/15 px-4 py-1.5 text-xs text-[var(--nap-text-main)] cursor-pointer"
               >
                 Close
               </button>
@@ -706,18 +706,18 @@ export function YearView({ settings }: YearViewProps) {
           <form
             onSubmit={saveGoal}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#55D98A]/30 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-md rounded-2xl border border-[var(--nap-accent)]/30 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">
                 {editingGoal ? 'Edit Goal' : `New ${year} Goal`}
               </h3>
-              <button type="button" onClick={() => setGoalModalOpen(false)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setGoalModalOpen(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Goal Title</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Goal Title</label>
               <input
                 value={gTitle}
                 onChange={(e) => setGTitle(e.target.value)}
@@ -727,7 +727,7 @@ export function YearView({ settings }: YearViewProps) {
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Description</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Description</label>
               <textarea
                 value={gDesc}
                 onChange={(e) => setGDesc(e.target.value)}
@@ -738,11 +738,11 @@ export function YearView({ settings }: YearViewProps) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Category</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Category</label>
                 <select
                   value={gCategory}
                   onChange={(e) => setGCategory(e.target.value as GoalCategory)}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[#061610]"
+                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
                 >
                   {GOAL_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -752,7 +752,7 @@ export function YearView({ settings }: YearViewProps) {
                 </select>
               </div>
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Deadline</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Deadline</label>
                 <input
                   type="date"
                   value={gDeadline}
@@ -778,7 +778,7 @@ export function YearView({ settings }: YearViewProps) {
                 <button
                   type="button"
                   onClick={() => setGoalModalOpen(false)}
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[#DCE9DE] cursor-pointer"
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[var(--nap-text-main)] cursor-pointer"
                 >
                   Cancel
                 </button>

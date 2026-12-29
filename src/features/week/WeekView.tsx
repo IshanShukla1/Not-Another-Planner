@@ -100,7 +100,7 @@ function DraggableEventBlock({
     top: `${topPx}px`,
     height: `${Math.max(24, heightPx - 2)}px`,
     backgroundColor: `${event.color}D9`,
-    borderColor: event.completed ? 'rgba(145,240,169,0.7)' : 'rgba(165, 224, 180, 0.38)',
+    borderColor: event.completed ? 'rgba(var(--nap-accent-rgb),0.7)' : 'rgba(165, 224, 180, 0.38)',
     transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined,
     opacity: isDragging ? 0.35 : event.completed ? 0.72 : 1,
     zIndex: isDragging ? 30 : 10,
@@ -116,16 +116,16 @@ function DraggableEventBlock({
         e.stopPropagation();
         onClick();
       }}
-      className="group absolute left-1 right-1 rounded-lg border px-2 py-1 text-left cursor-grab active:cursor-grabbing select-none overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.35)] hover:border-[#91F0A9]/75 hover:brightness-110 transition-[border-color,filter]"
+      className="group absolute left-1 right-1 rounded-lg border px-2 py-1 text-left cursor-grab active:cursor-grabbing select-none overflow-hidden shadow-[0_4px_14px_rgba(0,0,0,0.35)] hover:border-[var(--nap-accent-bright)]/75 hover:brightness-110 transition-[border-color,filter]"
     >
       <div className="flex items-start justify-between gap-1">
-        <div className={`text-[11px] font-semibold leading-tight truncate text-[#F5FAF5] ${event.completed ? 'line-through' : ''}`}>
+        <div className={`text-[11px] font-semibold leading-tight truncate text-[var(--nap-text-main)] ${event.completed ? 'line-through' : ''}`}>
           {event.title}
         </div>
-        {event.completed && <Check className="h-3 w-3 shrink-0 text-[#91F0A9]" />}
+        {event.completed && <Check className="h-3 w-3 shrink-0 text-[var(--nap-accent-bright)]" />}
       </div>
       {heightPx >= 36 && (
-        <div className="text-[10px] text-[#DCE9DE]/80 leading-tight tabular-nums mt-0.5">
+        <div className="text-[10px] text-[var(--nap-text-main)]/80 leading-tight tabular-nums mt-0.5">
           {formatMinutes(event.startMinutes, timeFormat)}
         </div>
       )}
@@ -166,9 +166,9 @@ function DroppableSlot({
       style={{ height: `${HOUR_HEIGHT}px` }}
       className={`block w-full border-b border-white/[0.06] text-left transition-colors cursor-pointer ${
         isOver
-          ? 'bg-[#55D98A]/25 ring-1 ring-inset ring-[#91F0A9] border-dashed'
+          ? 'bg-[var(--nap-accent)]/25 ring-1 ring-inset ring-[var(--nap-accent-bright)] border-dashed'
           : isTodayCol
-            ? 'hover:bg-[#55D98A]/10'
+            ? 'hover:bg-[var(--nap-accent)]/10'
             : 'hover:bg-white/[0.04]'
       }`}
     />
@@ -372,12 +372,12 @@ export function WeekView({ settings }: WeekViewProps) {
           className="px-4 sm:px-5 pt-4 pb-3 border-b border-white/[0.08]"
           style={{
             background:
-              'radial-gradient(60% 140% at 8% 0%, rgba(82, 212, 126, 0.32) 0%, rgba(20, 74, 43, 0.16) 55%, transparent 100%)',
+              'radial-gradient(60% 140% at 8% 0%, rgba(var(--nap-accent-rgb), 0.30) 0%, rgba(var(--nap-accent-rgb), 0.10) 55%, transparent 100%)',
           }}
         >
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-wide text-[#F5FAF5] leading-none">
+              <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-wide text-[var(--nap-text-main)] leading-none">
                 {formatWeekRange(weekKeys)}
               </h1>
               <div className="flex items-center gap-1">
@@ -385,14 +385,14 @@ export function WeekView({ settings }: WeekViewProps) {
                   type="button"
                   aria-label="Previous week"
                   onClick={() => setAnchorDate((d) => shiftDateKey(d, -7))}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#DCE9DE] hover:bg-white/10 cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--nap-text-main)] hover:bg-white/10 cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setAnchorDate(todayKey)}
-                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[#F0F6EF] hover:bg-white/15 cursor-pointer"
+                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-[var(--nap-text-main)] hover:bg-white/15 cursor-pointer"
                 >
                   This week
                 </button>
@@ -400,7 +400,7 @@ export function WeekView({ settings }: WeekViewProps) {
                   type="button"
                   aria-label="Next week"
                   onClick={() => setAnchorDate((d) => shiftDateKey(d, 7))}
-                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#DCE9DE] hover:bg-white/10 cursor-pointer"
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--nap-text-main)] hover:bg-white/10 cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -423,7 +423,7 @@ export function WeekView({ settings }: WeekViewProps) {
                 onChange={(e) => setQuickInput(e.target.value)}
                 placeholder="Type it like you would say it: dentist tue 4pm"
                 aria-label="Quick add calendar event"
-                className="nap-pill-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-[13px] border-[#91F0A9]/45 shadow-[0_0_20px_-8px_rgba(85,217,138,0.65)]"
+                className="nap-pill-input w-full rounded-xl px-3.5 py-2 text-xs sm:text-[13px] border-[var(--nap-accent-bright)]/45 shadow-[0_0_20px_-8px_rgba(var(--nap-accent-rgb),0.65)]"
               />
             </form>
           </div>
@@ -434,7 +434,7 @@ export function WeekView({ settings }: WeekViewProps) {
                 key={chip}
                 type="button"
                 onClick={() => setQuickInput(chip)}
-                className="rounded-full border border-white/10 bg-black/25 px-2.5 py-0.5 text-[11px] text-[#B7CEC0] hover:border-[#91F0A9]/45 hover:text-white cursor-pointer transition-colors"
+                className="rounded-full border border-white/10 bg-black/25 px-2.5 py-0.5 text-[11px] text-[#B7CEC0] hover:border-[var(--nap-accent-bright)]/45 hover:text-white cursor-pointer transition-colors"
               >
                 {chip}
               </button>
@@ -457,14 +457,14 @@ export function WeekView({ settings }: WeekViewProps) {
                     key={dk}
                     className={`py-2.5 text-center border-l border-white/[0.06] ${
                       isToday
-                        ? 'bg-gradient-to-b from-[#55D98A]/20 to-[#55D98A]/5'
+                        ? 'bg-gradient-to-b from-[var(--nap-accent)]/20 to-[var(--nap-accent)]/5'
                         : ''
                     }`}
                   >
                     <div
                       className={`text-[10px] font-bold tracking-[0.14em] ${
                         isToday
-                          ? 'text-[#91F0A9]'
+                          ? 'text-[var(--nap-accent-bright)]'
                           : isWeekend
                             ? 'text-[#EAB4BF]/90'
                             : 'text-[#89A596]'
@@ -475,10 +475,10 @@ export function WeekView({ settings }: WeekViewProps) {
                     <div
                       className={`font-display text-2xl font-bold leading-none mt-0.5 tabular-nums ${
                         isToday
-                          ? 'text-[#91F0A9]'
+                          ? 'text-[var(--nap-accent-bright)]'
                           : isWeekend
                             ? 'text-[#F2CCD4]'
-                            : 'text-[#EDF6EE]'
+                            : 'text-[var(--nap-text-main)]'
                       }`}
                     >
                       {getDayNumber(dk)}
@@ -491,7 +491,7 @@ export function WeekView({ settings }: WeekViewProps) {
             {/* All-Day Event Banner Row (Board exam period, rest windows, multi-day milestones) */}
             {(data?.events ?? []).some((ev) => ev.allDay && weekKeys.some((dk) => isEventOnDate(ev, dk))) && (
               <div className="grid grid-cols-[54px_repeat(7,minmax(0,1fr))] border-b border-white/[0.08] bg-black/20">
-                <div className="pr-2 py-1.5 text-right text-[9px] font-bold uppercase tracking-wider text-[#7D9889]">
+                <div className="pr-2 py-1.5 text-right text-[9px] font-bold uppercase tracking-wider text-[var(--nap-text-muted)]">
                   All day
                 </div>
                 {weekKeys.map((dk) => {
@@ -503,7 +503,7 @@ export function WeekView({ settings }: WeekViewProps) {
                           key={ev.id}
                           type="button"
                           onClick={() => setEditing({ event: ev, isNew: false })}
-                          className="block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold text-[#F5FAF5] hover:brightness-110 cursor-pointer"
+                          className="block w-full truncate rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold text-[var(--nap-text-main)] hover:brightness-110 cursor-pointer"
                           style={{ backgroundColor: `${ev.color}E0` }}
                           title={`${ev.title}${ev.endDate ? ` (${ev.date} → ${ev.endDate})` : ''}`}
                         >
@@ -542,7 +542,7 @@ export function WeekView({ settings }: WeekViewProps) {
                     <div
                       key={dk}
                       className={`relative border-l border-white/[0.06] ${
-                        isTodayCol ? 'bg-[#55D98A]/[0.055]' : ''
+                        isTodayCol ? 'bg-[var(--nap-accent)]/[0.055]' : ''
                       }`}
                     >
                       {hours.map((h) => (
@@ -561,8 +561,8 @@ export function WeekView({ settings }: WeekViewProps) {
                           className="pointer-events-none absolute left-0 right-0 z-20 flex items-center"
                           style={{ top: `${currentLineTop}px` }}
                         >
-                          <span className="h-2.5 w-2.5 -ml-1 rounded-full bg-[#EFFFF3] shadow-[0_0_10px_#91F0A9]" />
-                          <div className="h-[2px] flex-1 bg-gradient-to-r from-[#EFFFF3] to-[#55D98A] shadow-[0_0_8px_rgba(145,240,169,0.85)]" />
+                          <span className="h-2.5 w-2.5 -ml-1 rounded-full bg-[#EFFFF3] shadow-[0_0_10px_var(--nap-accent-bright)]" />
+                          <div className="h-[2px] flex-1 bg-gradient-to-r from-[#EFFFF3] to-[var(--nap-accent)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.85)]" />
                         </div>
                       )}
 
@@ -603,7 +603,7 @@ export function WeekView({ settings }: WeekViewProps) {
 
               <DragOverlay>
                 {activeDrag && (
-                  <div className="rounded-lg border border-[#EFFFF3] bg-[#55D98A]/85 px-2.5 py-1.5 text-xs font-bold text-[#061B12] shadow-[0_0_26px_rgba(145,240,169,0.85)]">
+                  <div className="rounded-lg border border-[#EFFFF3] bg-[var(--nap-accent)]/85 px-2.5 py-1.5 text-xs font-bold text-[#061B12] shadow-[0_0_26px_rgba(var(--nap-accent-rgb),0.85)]">
                     {activeDrag.title}
                   </div>
                 )}
@@ -613,13 +613,13 @@ export function WeekView({ settings }: WeekViewProps) {
         </div>
 
         {/* Footer hint & expand hour range toggles matching reference video */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-4 py-2 text-[11px] text-[#8DA899]">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.08] px-4 py-2 text-[11px] text-[var(--nap-text-secondary)]">
           <span>Click an empty spot to add a plan. Click a plan to change it. Drag it to move it.</span>
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setShowEarlier((v) => !v)}
-              className="inline-flex items-center gap-1 hover:text-[#91F0A9] cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[var(--nap-accent-bright)] cursor-pointer"
             >
               <ChevronUp className="h-3.5 w-3.5" />
               {showEarlier ? 'Hide earlier' : 'Earlier hours'}
@@ -627,7 +627,7 @@ export function WeekView({ settings }: WeekViewProps) {
             <button
               type="button"
               onClick={() => setShowLater((v) => !v)}
-              className="inline-flex items-center gap-1 hover:text-[#91F0A9] cursor-pointer"
+              className="inline-flex items-center gap-1 hover:text-[var(--nap-accent-bright)] cursor-pointer"
             >
               <ChevronDown className="h-3.5 w-3.5" />
               {showLater ? 'Hide later' : 'Later hours'}
@@ -646,13 +646,13 @@ export function WeekView({ settings }: WeekViewProps) {
               </span>
               Habits This Week
             </div>
-            <span className="text-[11px] text-[#8DA899] tabular-nums">
+            <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
               {stats?.habitsDone ?? 0}/{stats?.habitsPossible ?? 0}
             </span>
           </div>
 
           {activeHabits.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-white/10 py-6 text-center text-xs text-[#7D9889]">
+            <div className="rounded-xl border border-dashed border-white/10 py-6 text-center text-xs text-[var(--nap-text-muted)]">
               No habits yet. Create habits in Today to track them across the week.
             </div>
           ) : (
@@ -665,7 +665,7 @@ export function WeekView({ settings }: WeekViewProps) {
                     <th
                       key={dk}
                       className={`pb-2 px-1 text-center font-bold ${
-                        dk === todayKey ? 'text-[#91F0A9]' : ''
+                        dk === todayKey ? 'text-[var(--nap-accent-bright)]' : ''
                       }`}
                     >
                       {getDayShort(dk).slice(0, 1)}
@@ -676,7 +676,7 @@ export function WeekView({ settings }: WeekViewProps) {
               <tbody className="divide-y divide-white/[0.06]">
                 {activeHabits.map((h) => (
                   <tr key={h.id}>
-                    <td className="py-2 pr-3 font-medium text-[#E5F2E7] truncate max-w-[180px]">
+                    <td className="py-2 pr-3 font-medium text-[var(--nap-text-main)] truncate max-w-[180px]">
                       {h.title}
                     </td>
                     {weekKeys.map((dk) => {
@@ -693,10 +693,10 @@ export function WeekView({ settings }: WeekViewProps) {
                             onClick={() => void toggleHabitCompletion(h.id, dk)}
                             className={`mx-auto flex h-5 w-5 items-center justify-center rounded-full border transition-all cursor-pointer disabled:opacity-20 ${
                               done
-                                ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810] shadow-[0_0_8px_rgba(85,217,138,0.55)]'
+                                ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.55)]'
                                 : dk === todayKey
-                                  ? 'border-[#91F0A9]/60 hover:bg-[#55D98A]/15'
-                                  : 'border-white/15 hover:border-[#91F0A9]/50'
+                                  ? 'border-[var(--nap-accent-bright)]/60 hover:bg-[var(--nap-accent)]/15'
+                                  : 'border-white/15 hover:border-[var(--nap-accent-bright)]/50'
                             }`}
                           >
                             {done && <Check className="h-3 w-3 stroke-[3]" />}
@@ -720,7 +720,7 @@ export function WeekView({ settings }: WeekViewProps) {
               </span>
               The Week in Numbers
             </div>
-            <span className="text-[11px] font-semibold text-[#91F0A9] tabular-nums">
+            <span className="text-[11px] font-semibold text-[var(--nap-accent-bright)] tabular-nums">
               {stats?.completionRate ?? 0}% complete
             </span>
           </div>
@@ -738,10 +738,10 @@ export function WeekView({ settings }: WeekViewProps) {
                 key={item.label}
                 className="rounded-xl border border-white/[0.08] bg-black/25 px-3 py-2.5"
               >
-                <div className="font-display text-2xl font-bold text-[#F3FAF3] tabular-nums leading-none">
+                <div className="font-display text-2xl font-bold text-[var(--nap-text-main)] tabular-nums leading-none">
                   {item.value}
                 </div>
-                <div className="mt-1 text-[10px] uppercase tracking-wider text-[#7D9889]">
+                <div className="mt-1 text-[10px] uppercase tracking-wider text-[var(--nap-text-muted)]">
                   {item.label}
                 </div>
               </div>

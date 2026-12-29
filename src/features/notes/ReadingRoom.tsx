@@ -155,7 +155,7 @@ export function ReadingRoom() {
                 className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   active
                     ? 'nap-nav-active'
-                    : 'border border-white/10 bg-white/[0.04] text-[#9BAFA3] hover:text-white'
+                    : 'border border-white/10 bg-white/[0.04] text-[var(--nap-text-secondary)] hover:text-white'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -187,14 +187,14 @@ export function ReadingRoom() {
               className={`rounded-full px-3 py-1 text-[11px] font-medium cursor-pointer transition-colors ${
                 statusFilter === s
                   ? 'bg-white/15 text-white border border-white/25'
-                  : 'bg-white/[0.03] text-[#8FA899] border border-transparent hover:text-white'
+                  : 'bg-white/[0.03] text-[var(--nap-text-secondary)] border border-transparent hover:text-white'
               }`}
             >
               {s === 'all' ? 'All' : STATUS_LABELS[s]}
             </button>
           ))}
         </div>
-        <span className="text-[11px] text-[#7D9889]">
+        <span className="text-[11px] text-[var(--nap-text-muted)]">
           Daily target: 15–20 min minimum (overlaps with intellectual exploration)
         </span>
       </div>
@@ -202,7 +202,7 @@ export function ReadingRoom() {
       {/* Items Grid */}
       {filtered.length === 0 ? (
         <section className="nap-card p-10 text-center space-y-2">
-          <div className="text-sm font-medium text-[#9BAFA3]">{meta.emptyText}</div>
+          <div className="text-sm font-medium text-[var(--nap-text-secondary)]">{meta.emptyText}</div>
           <button
             type="button"
             onClick={openCreate}
@@ -218,15 +218,15 @@ export function ReadingRoom() {
             <article key={item.id} className="nap-card p-4 flex flex-col gap-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-semibold text-[#F0F6EF] leading-snug">{item.title}</h3>
+                  <h3 className="text-sm font-semibold text-[var(--nap-text-main)] leading-snug">{item.title}</h3>
                   {item.authorOrSource && (
-                    <div className="text-[11px] text-[#9BAFA3] mt-0.5">{item.authorOrSource}</div>
+                    <div className="text-[11px] text-[var(--nap-text-secondary)] mt-0.5">{item.authorOrSource}</div>
                   )}
                 </div>
                 <button
                   type="button"
                   onClick={() => openEdit(item)}
-                  className="text-[11px] text-[#8DA899] hover:text-white cursor-pointer shrink-0"
+                  className="text-[11px] text-[var(--nap-text-secondary)] hover:text-white cursor-pointer shrink-0"
                 >
                   Edit
                 </button>
@@ -239,7 +239,7 @@ export function ReadingRoom() {
               )}
 
               {item.notes && (
-                <p className="text-xs text-[#9BAFA3] leading-relaxed line-clamp-3">{item.notes}</p>
+                <p className="text-xs text-[var(--nap-text-secondary)] leading-relaxed line-clamp-3">{item.notes}</p>
               )}
 
               <div className="mt-auto pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
@@ -247,13 +247,13 @@ export function ReadingRoom() {
                   value={item.status}
                   aria-label={`Reading status for ${item.title}`}
                   onChange={(e) => void updateStatus(item, e.target.value as ReadingStatus)}
-                  className="nap-pill-input rounded-lg px-2 py-1 text-[11px] bg-[#071B14]"
+                  className="nap-pill-input rounded-lg px-2 py-1 text-[11px] bg-[var(--nap-bg-canvas)]"
                 >
                   <option value="planned">Want to read</option>
                   <option value="reading">Currently reading</option>
                   <option value="completed">Completed</option>
                 </select>
-                <span className="text-[10px] text-[#657E70] tabular-nums">
+                <span className="text-[10px] text-[var(--nap-text-muted)] tabular-nums">
                   {item.updatedAt.slice(0, 10)}
                 </span>
               </div>
@@ -272,18 +272,18 @@ export function ReadingRoom() {
           <form
             onSubmit={saveItem}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-white/20 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-md rounded-2xl border border-white/20 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">
                 {editing ? 'Edit Entry' : `Add to ${meta.label}`}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Title</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -293,7 +293,7 @@ export function ReadingRoom() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">{meta.authorLabel}</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">{meta.authorLabel}</label>
                 <input
                   value={authorOrSource}
                   onChange={(e) => setAuthorOrSource(e.target.value)}
@@ -301,11 +301,11 @@ export function ReadingRoom() {
                 />
               </div>
               <div>
-                <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Status</label>
+                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Status</label>
                 <select
                   value={status}
                   onChange={(e) => setStatus(e.target.value as ReadingStatus)}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[#061610]"
+                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
                 >
                   <option value="planned">Want to read</option>
                   <option value="reading">Currently reading</option>
@@ -314,7 +314,7 @@ export function ReadingRoom() {
               </div>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Topic</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Topic</label>
               <input
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
@@ -323,7 +323,7 @@ export function ReadingRoom() {
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Notes / Key ideas</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Notes / Key ideas</label>
               <textarea
                 rows={3}
                 value={notes}
@@ -349,7 +349,7 @@ export function ReadingRoom() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[#DCE9DE] cursor-pointer"
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[var(--nap-text-main)] cursor-pointer"
                 >
                   Cancel
                 </button>

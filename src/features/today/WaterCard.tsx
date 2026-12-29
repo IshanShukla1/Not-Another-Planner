@@ -107,7 +107,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
         {/* Numeric readout + dot indicators + +/- controls */}
         <div className="flex flex-1 flex-col justify-between min-w-0">
           <div className="flex items-baseline gap-1 font-display leading-none tabular-nums">
-            <span className="text-[46px] font-bold text-[#F3FAF3] tracking-tight">{glasses}</span>
+            <span className="text-[46px] font-bold text-[var(--nap-text-main)] tracking-tight">{glasses}</span>
             {editingTarget ? (
               <input
                 autoFocus
@@ -132,7 +132,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
                   setEditingTarget(true);
                 }}
                 title="Click to edit daily target"
-                className="text-xl font-semibold text-[#8CA898] hover:text-white cursor-pointer"
+                className="text-xl font-semibold text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
               >
                 /{target}
               </button>
@@ -143,7 +143,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
                   setTargetDraft('');
                   setEditingTarget(true);
                 }}
-                className="ml-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-sans font-semibold text-[#9BAFA3] hover:text-white cursor-pointer"
+                className="ml-1 rounded-full border border-white/15 bg-white/5 px-2 py-0.5 text-[10px] font-sans font-semibold text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
               >
                 Set target
               </button>
@@ -161,7 +161,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
                   onClick={() => void setGlasses(glasses === idx + 1 ? idx : idx + 1)}
                   className={`h-3.5 w-2.5 rounded-full transition-all cursor-pointer ${
                     filled
-                      ? 'bg-[#EEFBF0] shadow-[0_0_8px_rgba(145,240,169,0.9)]'
+                      ? 'bg-[var(--nap-accent-soft)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.9)]'
                       : 'bg-[#40584B]/65 hover:bg-[#5E826E]'
                   }`}
                 />
@@ -175,7 +175,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
               disabled={glasses <= 0}
               onClick={() => void setGlasses(glasses - 1)}
               aria-label="Remove glass of water"
-              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#DCE9DE] hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+              className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--nap-text-main)] hover:bg-white/10 disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>

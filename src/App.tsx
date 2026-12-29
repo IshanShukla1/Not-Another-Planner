@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from './db/database';
 import { ensureSeeded } from './db/seedData';
 import {
-  applyThemeToDocument,
-  resolveTheme,
-  type ThemePreviewOverride,
+  applyAppearanceToDocument,
+  getAppearanceConfig,
+  resolveAppearance,
+  type TimePeriod,
 } from './lib/themeEngine';
-import type { NavTab } from './types/models';
+import type { AppearanceConfig, NavTab } from './types/models';
 import { TopNav } from './components/layout/TopNav';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { OnboardingTour } from './components/onboarding/OnboardingTour';
@@ -21,7 +22,8 @@ import { MeView } from './features/me/MeView';
 function PlannerShell() {
   const [ready, setReady] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
-  const [themePreview, setThemePreview] = useState<ThemePreviewOverride | null>(null);
+  const [draftAppearance, setDraftAppearance] = useState<AppearanceConfig | null>(null);
+  const [previewPeriod, setPreviewPeriod] = useState<TimePeriod | null>(null);
   const lastThemeSigRef = useRef('');
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
     const hash = window.location.hash.replace('#', '') as NavTab;
@@ -54,6 +56,8 @@ function PlannerShell() {
   }, []);
 
   const settings = useLiveQuery(() => db.settings.get('default'), []);
+  const savedAppearance = useMemo(() => getAppearanceConfig(settings), [settings]);
+  const effectiveAppearance = draftAppearance ?? savedAppearance;
 
   // Automatically trigger onboarding once on first launch
   useEffect(() => {
@@ -62,14 +66,13 @@ function PlannerShell() {
     }
   }, [ready, settings?.onboardingCompleted]);
 
-  // Apply dynamic time-of-day + day-of-week theme cleanly without unnecessary React re-renders
+  // Apply centralized v1.1.0 appearance configuration (live preview or persisted)
   useEffect(() => {
-    const mode = settings?.themeMode ?? 'auto';
     const syncTheme = () => {
-      const resolved = resolveTheme(mode, new Date(), themePreview);
+      const resolved = resolveAppearance(effectiveAppearance, new Date(), previewPeriod);
       if (resolved.signature !== lastThemeSigRef.current) {
         lastThemeSigRef.current = resolved.signature;
-        applyThemeToDocument(resolved);
+        applyAppearanceToDocument(resolved);
       }
     };
     syncTheme();
@@ -81,7 +84,7 @@ function PlannerShell() {
       window.removeEventListener('focus', syncTheme);
       document.removeEventListener('visibilitychange', syncTheme);
     };
-  }, [settings?.themeMode, themePreview]);
+  }, [effectiveAppearance, previewPeriod]);
 
   const completeTour = useCallback(async () => {
     setTourOpen(false);
@@ -95,14 +98,32 @@ function PlannerShell() {
     setTourOpen(true);
   }, []);
 
+  const applyDraftAppearance = useCallback(
+    async (next: AppearanceConfig) => {
+      await db.settings.update('default', {
+        appearance: next,
+        themeMode: next.timeOfDayEnabled ? 'auto' : 'classic',
+        updatedAt: new Date().toISOString(),
+      });
+      setDraftAppearance(null);
+      setPreviewPeriod(null);
+    },
+    []
+  );
+
+  const cancelDraftAppearance = useCallback(() => {
+    setDraftAppearance(null);
+    setPreviewPeriod(null);
+  }, []);
+
   if (!ready || !settings) {
     return (
       <div className="app-canvas glow-on flex items-center justify-center">
         <div className="relative z-10 text-center space-y-2">
-          <div className="font-display text-2xl font-extrabold tracking-[0.12em] text-[#91F0A9] uppercase animate-pulse">
+          <div className="font-display text-2xl font-extrabold tracking-[0.12em] text-[var(--nap-accent-bright)] uppercase animate-pulse">
             Not Another Planner
           </div>
-          <div className="text-xs text-[#8DA899]">Loading local workspace...</div>
+          <div className="text-xs text-[var(--nap-text-secondary)]">Loading local workspace...</div>
         </div>
       </div>
     );
@@ -136,9 +157,14 @@ function PlannerShell() {
           {activeTab === 'me' && (
             <MeView
               settings={settings}
+              savedAppearance={savedAppearance}
+              draftAppearance={draftAppearance}
+              previewPeriod={previewPeriod}
+              onChangeDraftAppearance={setDraftAppearance}
+              onChangePreviewPeriod={setPreviewPeriod}
+              onApplyAppearance={applyDraftAppearance}
+              onCancelAppearance={cancelDraftAppearance}
               onReplayTutorial={replayTour}
-              themePreview={themePreview}
-              onChangeThemePreview={setThemePreview}
             />
           )}
         </main>

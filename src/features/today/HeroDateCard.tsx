@@ -47,7 +47,7 @@ export function HeroDateCard({
     <section className="nap-card-hero flex flex-col justify-between p-4 sm:p-5 min-h-[172px] overflow-hidden">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="font-display text-5xl sm:text-[62px] font-extrabold leading-[0.88] tracking-[0.02em] text-[#F5FAF5] drop-shadow-[0_2px_18px_rgba(255,255,255,0.2)]">
+          <h1 className="font-display text-5xl sm:text-[62px] font-extrabold leading-[0.88] tracking-[0.02em] text-[var(--nap-text-main)] drop-shadow-[0_2px_18px_rgba(255,255,255,0.2)]">
             {monthDay}
           </h1>
           <p className="mt-2.5 text-sm sm:text-[15px] font-medium text-[#EBF7EE]">
@@ -61,7 +61,7 @@ export function HeroDateCard({
         </div>
 
         {/* Circular SVG Completion Ring */}
-        <div className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full bg-[#072014]/30 border border-white/10">
+        <div className="relative flex h-[82px] w-[82px] shrink-0 items-center justify-center rounded-full bg-[var(--nap-bg-deep)]/30 border border-white/10">
           <svg className="h-[78px] w-[78px] -rotate-90" viewBox="0 0 80 80" aria-hidden="true">
             <circle
               cx="40"
@@ -83,12 +83,12 @@ export function HeroDateCard({
               strokeDashoffset={dashOffset}
               style={{
                 transition: 'stroke-dashoffset 450ms cubic-bezier(0.22, 1, 0.36, 1)',
-                filter: 'drop-shadow(0 0 6px rgba(145, 240, 169, 0.75))',
+                filter: 'drop-shadow(0 0 6px rgba(var(--nap-accent-rgb), 0.75))',
               }}
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-            <span className="font-display text-2xl font-bold text-[#F5FAF5] tabular-nums">
+            <span className="font-display text-2xl font-bold text-[var(--nap-text-main)] tabular-nums">
               {completionPct}
               <span className="text-xs font-semibold align-top ml-0.5">%</span>
             </span>

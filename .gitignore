@@ -30,3 +30,6 @@ src-tauri/WixTools
 # Local build/release binaries
 release/
 
+# Personal workspace seed (kept locally, never shipped in public builds)
+src/db/blueprint2027.ts
+

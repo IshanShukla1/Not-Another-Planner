@@ -1,6 +1,6 @@
 [package]
 name = "not-another-planner"
-version = "1.0.0"
+version = "1.1.0"
 description = "Personal life management, habit tracking, weekly scheduling, and mind-mapping workspace."
 authors = ["Not Another Planner"]
 license = "MIT"

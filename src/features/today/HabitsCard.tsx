@@ -128,7 +128,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
           Habits
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-medium text-[#8DA899] tabular-nums">
+          <span className="text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums">
             {doneToday}/{activeHabits.length} today
           </span>
           <button
@@ -136,7 +136,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
             onClick={openCreate}
             aria-label="Add habit"
             title="Add habit"
-            className="flex h-5 w-5 items-center justify-center rounded-full border border-[#55D98A]/35 bg-[#55D98A]/10 text-[#91F0A9] hover:bg-[#55D98A]/25 cursor-pointer transition-colors"
+            className="flex h-5 w-5 items-center justify-center rounded-full border border-[var(--nap-accent)]/35 bg-[var(--nap-accent)]/10 text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/25 cursor-pointer transition-colors"
           >
             <Plus className="h-3 w-3" />
           </button>
@@ -146,11 +146,11 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
       <ul className="flex-1 divide-y divide-white/[0.06]">
         {activeHabits.length === 0 ? (
           <li className="py-8 flex flex-col items-center justify-center gap-2 text-center">
-            <span className="text-xs text-[#7D9889]">No habits yet.</span>
+            <span className="text-xs text-[var(--nap-text-muted)]">No habits yet.</span>
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center gap-1 rounded-full border border-[#55D98A]/35 bg-[#55D98A]/10 px-3 py-1 text-[11px] font-semibold text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--nap-accent)]/35 bg-[var(--nap-accent)]/10 px-3 py-1 text-[11px] font-semibold text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/20 cursor-pointer"
             >
               <Plus className="h-3 w-3" />
               Create your first habit
@@ -172,8 +172,8 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   onClick={() => void toggleCompletion(habit.id, todayKey)}
                   className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
                     done
-                      ? 'border-[#91F0A9] bg-[#55D98A] text-[#051810] shadow-[0_0_12px_rgba(85,217,138,0.65)]'
-                      : 'border-[#8AA797]/55 hover:border-[#91F0A9]'
+                      ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.65)]'
+                      : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
                   }`}
                 >
                   {done && <Check className="h-3 w-3 stroke-[3]" />}
@@ -183,19 +183,19 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   type="button"
                   onClick={() => openEdit(habit)}
                   className={`min-w-0 flex-1 text-left text-[13px] font-medium truncate cursor-pointer transition-colors ${
-                    done ? 'text-[#9ED9B0]' : 'text-[#EFF7F0] hover:text-[#91F0A9]'
+                    done ? 'text-[var(--nap-accent-bright)]' : 'text-[var(--nap-text-main)] hover:text-[var(--nap-accent-bright)]'
                   }`}
                 >
                   {habit.title}
                 </button>
 
                 {weeklyDone !== null && habit.weeklyTarget && (
-                  <span className="rounded-full border border-white/12 bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-[#DCE9DE] tabular-nums shrink-0">
+                  <span className="rounded-full border border-white/12 bg-white/[0.05] px-2 py-0.5 text-[10px] font-semibold text-[var(--nap-text-main)] tabular-nums shrink-0">
                     {weeklyDone}/{habit.weeklyTarget} wk
                   </span>
                 )}
                 {habit.nonPunitive && (
-                  <span className="hidden sm:inline rounded-full bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-[#7D9889] shrink-0">
+                  <span className="hidden sm:inline rounded-full bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-[var(--nap-text-muted)] shrink-0">
                     flexible
                   </span>
                 )}
@@ -214,10 +214,10 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                         className={`rounded-full transition-all cursor-pointer ${
                           isToday
                             ? completedDay
-                              ? 'h-2.5 w-2.5 bg-[#F0FFF3] ring-2 ring-[#55D98A] shadow-[0_0_8px_rgba(145,240,169,0.8)]'
-                              : 'h-2.5 w-2.5 border border-[#C6E4CE]/85 bg-transparent hover:border-[#91F0A9]'
+                              ? 'h-2.5 w-2.5 bg-[#F0FFF3] ring-2 ring-[var(--nap-accent)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.8)]'
+                              : 'h-2.5 w-2.5 border border-[#C6E4CE]/85 bg-transparent hover:border-[var(--nap-accent-bright)]'
                             : completedDay
-                              ? 'h-1.5 w-1.5 bg-[#91F0A9]'
+                              ? 'h-1.5 w-1.5 bg-[var(--nap-accent-bright)]'
                               : 'h-1.5 w-1.5 bg-[#466052]/65 hover:bg-[#6E937E]'
                         }`}
                       />
@@ -225,7 +225,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   })}
                 </div>
 
-                <span className="w-7 text-right text-[11px] font-medium text-[#8FA899] tabular-nums shrink-0">
+                <span className="w-7 text-right text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums shrink-0">
                   {streak > 0 ? `${streak}d` : ''}
                 </span>
 
@@ -233,7 +233,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   type="button"
                   onClick={() => openEdit(habit)}
                   aria-label={`Edit ${habit.title}`}
-                  className="opacity-0 group-hover:opacity-100 rounded p-1 text-[#7D9889] hover:text-[#91F0A9] cursor-pointer transition-opacity hidden sm:inline-flex"
+                  className="opacity-0 group-hover:opacity-100 rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-opacity hidden sm:inline-flex"
                 >
                   <Pencil className="h-3 w-3" />
                 </button>
@@ -253,18 +253,18 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
           <form
             onSubmit={saveHabit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[#55D98A]/25 bg-[#0C2119] p-5 shadow-2xl space-y-3"
+            className="w-full max-w-md rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 shadow-2xl space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase tracking-wide">
                 {editing ? 'Edit Habit' : 'New Habit'}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[#9BAFA3] hover:text-white cursor-pointer">
+              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] hover:text-white cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Name</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Name</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -274,7 +274,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Description</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Description</label>
               <input
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -283,7 +283,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Reminder time</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Reminder time</label>
               <input
                 type="time"
                 value={reminderTime}
@@ -292,7 +292,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Days</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Days</label>
               <div className="mt-1.5 flex gap-1.5">
                 {DAY_LABELS.map((lbl, idx) => {
                   const active = recurrenceDays.includes(idx);
@@ -303,8 +303,8 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                       onClick={() => toggleDay(idx)}
                       className={`h-8 w-8 rounded-full text-xs font-bold cursor-pointer transition-all ${
                         active
-                          ? 'bg-[#EEF5EE] text-[#071B14] shadow-[0_0_12px_rgba(145,240,169,0.5)]'
-                          : 'border border-white/15 bg-white/5 text-[#8FA899]'
+                          ? 'bg-[var(--nap-accent-soft)] text-[var(--nap-bg-canvas)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.5)]'
+                          : 'border border-white/15 bg-white/5 text-[var(--nap-text-secondary)]'
                       }`}
                     >
                       {lbl}
@@ -319,7 +319,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   <button
                     type="button"
                     onClick={() => void archiveHabit(editing.id)}
-                    className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs text-[#9BAFA3] hover:bg-white/5 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs text-[var(--nap-text-secondary)] hover:bg-white/5 cursor-pointer"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     Archive
@@ -340,7 +340,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-[#DCE9DE] cursor-pointer"
+                  className="rounded-xl border border-white/10 px-4 py-2 text-xs font-medium text-[var(--nap-text-main)] cursor-pointer"
                 >
                   Cancel
                 </button>

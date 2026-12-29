@@ -61,7 +61,7 @@ export function ReadingCard({
             </span>
             Reading
           </div>
-          <span className="text-[11px] text-[#7D9889]">today</span>
+          <span className="text-[11px] text-[var(--nap-text-muted)]">today</span>
         </div>
 
         <div className="mt-2">
@@ -87,7 +87,7 @@ export function ReadingCard({
                 setTitleDraft(bookTitle);
                 setEditingTitle(true);
               }}
-              className="text-xs font-medium text-[#D6E8DA] hover:text-[#91F0A9] truncate max-w-full cursor-pointer"
+              className="text-xs font-medium text-[#D6E8DA] hover:text-[var(--nap-accent-bright)] truncate max-w-full cursor-pointer"
               title="Click to set your current book"
             >
               {bookTitle || 'Add current book'}
@@ -98,8 +98,8 @@ export function ReadingCard({
 
       <div className="my-2">
         <div className="flex items-baseline gap-1.5 font-display leading-none tabular-nums">
-          <span className="text-[44px] font-bold text-[#F3FAF3] tracking-tight">{pagesToday}</span>
-          <span className="text-base font-medium text-[#8CA898]">/ {safeTarget} pages</span>
+          <span className="text-[44px] font-bold text-[var(--nap-text-main)] tracking-tight">{pagesToday}</span>
+          <span className="text-base font-medium text-[var(--nap-text-secondary)]">/ {safeTarget} pages</span>
         </div>
         <div className="mt-2.5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
           <div
@@ -114,7 +114,7 @@ export function ReadingCard({
         <p className="mt-1.5 text-[11px] text-[#7F9B8C] tabular-nums">
           {remaining > 0 ? `${remaining} to go` : 'Goal hit'} · {pagesThisWeek} this week
         </p>
-        <p className="mt-0.5 text-[10px] text-[#657E70]">Target: 15–20 min/day</p>
+        <p className="mt-0.5 text-[10px] text-[var(--nap-text-muted)]">Target: 15–20 min/day</p>
       </div>
 
       <div className="grid grid-cols-4 gap-1.5">
@@ -122,7 +122,7 @@ export function ReadingCard({
           type="button"
           disabled={pagesToday <= 0}
           onClick={() => void adjustPages(-5)}
-          className="rounded-full border border-white/10 bg-white/[0.04] py-1 text-[11px] font-semibold text-[#9BAFA3] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+          className="rounded-full border border-white/10 bg-white/[0.04] py-1 text-[11px] font-semibold text-[var(--nap-text-secondary)] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
         >
           -5
         </button>
@@ -130,7 +130,7 @@ export function ReadingCard({
           type="button"
           disabled={pagesToday <= 0}
           onClick={() => void adjustPages(-1)}
-          className="rounded-full border border-white/10 bg-white/[0.04] py-1 text-[11px] font-semibold text-[#9BAFA3] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
+          className="rounded-full border border-white/10 bg-white/[0.04] py-1 text-[11px] font-semibold text-[var(--nap-text-secondary)] hover:text-white disabled:opacity-30 cursor-pointer disabled:cursor-not-allowed"
         >
           -1
         </button>

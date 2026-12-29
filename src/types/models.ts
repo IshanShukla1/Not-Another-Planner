@@ -4,6 +4,29 @@ export type WeekStart = 0 | 1; // 0 = Sunday, 1 = Monday
 export type TimeFormat = '12h' | '24h';
 export type DateFormat = 'MMM d, yyyy' | 'd MMM yyyy' | 'yyyy-MM-dd' | 'MM/dd/yyyy';
 export type ThemeMode = 'auto' | 'classic';
+export type AppearanceThemeId =
+  | 'emerald'
+  | 'midnight'
+  | 'violet'
+  | 'burgundy'
+  | 'graphite'
+  | 'amber'
+  | 'teal';
+export type FontPackId =
+  | 'neo-classic'
+  | 'modern-geometric'
+  | 'editorial-calm'
+  | 'precision-tech';
+export type GlassIntensity = 'subtle' | 'balanced' | 'rich';
+export type TimeOfDayIntensity = 'subtle' | 'standard' | 'pronounced';
+
+export interface AppearanceConfig {
+  themeId: AppearanceThemeId;
+  fontPackId: FontPackId;
+  glassIntensity: GlassIntensity;
+  timeOfDayEnabled: boolean;
+  timeOfDayIntensity: TimeOfDayIntensity;
+}
 
 export type EventCategory = 'focus' | 'health' | 'personal' | 'social' | 'routine' | 'other';
 export type GoalCategory =
@@ -41,6 +64,7 @@ export interface AppSettings {
   ambientGlow: boolean;
   compactDensity: boolean;
   themeMode: ThemeMode;
+  appearance?: AppearanceConfig;
   onboardingCompleted: boolean;
   demoCleanupDone?: boolean;
   blueprint2027Initialized?: boolean;

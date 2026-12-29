@@ -44,10 +44,10 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
     return (
       <div className="relative group">
         <Handle type="target" position={Position.Top} className="!opacity-0 !w-2 !h-2" />
-        <Handle type="source" position={Position.Top} id="t" className="!bg-[#91F0A9] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Right} id="r" className="!bg-[#91F0A9] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Bottom} id="b" className="!bg-[#91F0A9] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Left} id="l" className="!bg-[#91F0A9] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Top} id="t" className="!bg-[var(--nap-accent-bright)] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Right} id="r" className="!bg-[var(--nap-accent-bright)] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Bottom} id="b" className="!bg-[var(--nap-accent-bright)] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Left} id="l" className="!bg-[var(--nap-accent-bright)] !border-0 !w-2 !h-2 !opacity-0 group-hover:!opacity-100" />
         <Handle type="target" position={Position.Left} id="tl" className="!opacity-0 !w-2 !h-2" />
         <Handle type="target" position={Position.Right} id="tr" className="!opacity-0 !w-2 !h-2" />
         <Handle type="target" position={Position.Bottom} id="tb" className="!opacity-0 !w-2 !h-2" />
@@ -55,13 +55,13 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
         <button
           type="button"
           onClick={handleClick}
-          className="flex h-[156px] w-[156px] flex-col items-center justify-center rounded-full bg-gradient-to-br from-[#F7FCF7] via-[#E5FBE9] to-[#B7F2C7] text-center p-4 border-4 border-[#6FE396]/70 shadow-[0_0_55px_rgba(95,235,140,0.65),0_0_18px_rgba(240,255,244,0.85)] cursor-pointer transition-transform hover:scale-105"
+          className="flex h-[156px] w-[156px] flex-col items-center justify-center rounded-full bg-gradient-to-br from-[var(--nap-root-grad-a)] via-[var(--nap-root-grad-b)] to-[var(--nap-root-grad-c)] text-center p-4 border-4 border-[var(--nap-accent-bright)]/70 shadow-[0_0_55px_rgba(var(--nap-accent-rgb),0.62),0_0_18px_rgba(255,255,255,0.72)] cursor-pointer transition-transform hover:scale-105"
         >
-          <span className="font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-wide text-[#072015] whitespace-pre-line">
+          <span className="font-display text-2xl font-extrabold uppercase leading-[0.95] tracking-wide text-[var(--nap-root-ink)] whitespace-pre-line">
             {raw.label}
           </span>
           {raw.description && (
-            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#285E3D]">
+            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--nap-root-ink)]">
               {raw.description}
             </span>
           )}
@@ -75,7 +75,7 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
             e.stopPropagation();
             onQuickAddChild(raw);
           }}
-          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 flex h-6 w-6 items-center justify-center rounded-full border border-[#072015] bg-[#EEFBF0] text-[#072015] shadow-[0_0_12px_rgba(145,240,169,0.9)] hover:scale-110 cursor-pointer transition-transform"
+          className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 flex h-6 w-6 items-center justify-center rounded-full border border-[var(--nap-root-ink)] bg-[var(--nap-accent-soft)] text-[var(--nap-root-ink)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.9)] hover:scale-110 cursor-pointer transition-transform"
         >
           <Plus className="h-3.5 w-3.5 stroke-[2.8]" />
         </button>
@@ -95,17 +95,17 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
         <button
           type="button"
           onClick={handleClick}
-          className="relative flex h-[132px] w-[132px] flex-col items-center justify-center rounded-full border-[1.5px] border-[#99D9AC]/60 bg-[#0B2219]/92 text-center p-3 shadow-[0_0_26px_rgba(0,0,0,0.65),inset_0_0_24px_rgba(85,217,138,0.08)] hover:border-[#E4FFEA] hover:shadow-[0_0_32px_rgba(85,217,138,0.45)] cursor-pointer transition-all hover:scale-105"
+          className="relative flex h-[132px] w-[132px] flex-col items-center justify-center rounded-full border-[1.5px] border-[var(--nap-accent-bright)]/55 bg-[var(--nap-node-fill)]/92 text-center p-3 shadow-[0_0_26px_rgba(0,0,0,0.65),inset_0_0_24px_rgba(var(--nap-accent-rgb),0.08)] hover:border-[var(--nap-accent-soft)] hover:shadow-[0_0_32px_rgba(var(--nap-accent-rgb),0.45)] cursor-pointer transition-all hover:scale-105"
         >
           {raw.orderIndex && (
-            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-[#F2FAF3] text-[10px] font-bold text-[#071B14] shadow-[0_0_12px_rgba(230,255,235,0.85)]">
+            <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--nap-text-main)] text-[10px] font-bold text-[var(--nap-bg-canvas)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.7)]">
               {raw.orderIndex}
             </span>
           )}
-          <span className="font-display text-[15px] font-bold uppercase leading-[1.05] tracking-[0.04em] text-[#F2FAF3] whitespace-pre-line">
+          <span className="font-display text-[15px] font-bold uppercase leading-[1.05] tracking-[0.04em] text-[var(--nap-text-main)] whitespace-pre-line">
             {raw.label}
           </span>
-          <span className="mt-1.5 text-[10px] font-medium text-[#91B69E]">
+          <span className="mt-1.5 text-[10px] font-medium text-[var(--nap-text-secondary)]">
             {branchCount && branchCount > 0 ? `${branchCount} branches` : raw.description || 'Open to start'}
           </span>
         </button>
@@ -115,22 +115,22 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
 
     return (
       <div className="relative group flex items-center">
-        <Handle type="target" position={Position.Left} id="l" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="target" position={Position.Right} id="r" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="target" position={Position.Top} id="t" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="target" position={Position.Bottom} id="b" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Right} id="sr" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Left} id="sl" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Top} id="st" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
-        <Handle type="source" position={Position.Bottom} id="sb" className="!bg-[#91F0A9] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="target" position={Position.Left} id="l" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="target" position={Position.Right} id="r" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="target" position={Position.Top} id="t" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="target" position={Position.Bottom} id="b" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Right} id="sr" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Left} id="sl" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Top} id="st" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
+        <Handle type="source" position={Position.Bottom} id="sb" className="!bg-[var(--nap-accent-bright)] !w-2 !h-2 !border-0 !opacity-0 group-hover:!opacity-100" />
 
       <button
         type="button"
         onClick={handleClick}
         className={`rounded-full border px-4 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer transition-all hover:scale-105 ${
           isBranch
-            ? 'border-[#91F0A9]/65 bg-gradient-to-br from-[#2B6E46]/90 to-[#143B25]/95 text-[#F0F9F2] shadow-[0_0_20px_rgba(85,217,138,0.28)]'
-            : 'border-white/25 bg-[#0C2119]/92 text-[#DCE9DE] hover:border-[#91F0A9]/65'
+            ? 'border-[var(--nap-accent-bright)]/65 bg-gradient-to-br from-[var(--nap-accent)]/90 to-[var(--nap-bg-modal)]/95 text-[var(--nap-text-main)] shadow-[0_0_20px_rgba(var(--nap-accent-rgb),0.28)]'
+            : 'border-white/25 bg-[var(--nap-bg-modal)]/92 text-[var(--nap-text-main)] hover:border-[var(--nap-accent-bright)]/65'
         }`}
       >
         {raw.label}
@@ -144,7 +144,7 @@ function MindNodeComponent({ data }: NodeProps<Node<CustomNodeData>>) {
           e.stopPropagation();
           onQuickAddChild(raw);
         }}
-        className="ml-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-[#0A1D16] text-[#91F0A9] opacity-75 hover:opacity-100 hover:border-[#91F0A9] cursor-pointer transition-all"
+        className="ml-1.5 flex h-5 w-5 items-center justify-center rounded-full border border-white/25 bg-[var(--nap-bg-modal)] text-[var(--nap-accent-bright)] opacity-75 hover:opacity-100 hover:border-[var(--nap-accent-bright)] cursor-pointer transition-all"
       >
         <Plus className="h-3 w-3" />
       </button>
@@ -307,7 +307,7 @@ export function MapsView() {
         targetHandle: handles.targetHandle,
         type: isDotted ? 'straight' : 'default',
         style: {
-          stroke: isDotted ? 'rgba(218, 250, 224, 0.75)' : 'rgba(145, 240, 169, 0.65)',
+          stroke: isDotted ? 'rgba(var(--nap-accent-rgb), 0.72)' : 'rgba(var(--nap-accent-rgb), 0.65)',
           strokeWidth: isDotted ? 1.8 : 2,
           strokeDasharray: isDotted ? '4 5' : undefined,
         },
@@ -426,7 +426,7 @@ export function MapsView() {
             <button
               type="button"
               onClick={() => setActiveMapId(hubMap.id)}
-              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-[#DCE9DE] hover:border-[#91F0A9]/50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-medium text-[var(--nap-text-main)] hover:border-[var(--nap-accent-bright)]/50 cursor-pointer"
             >
               <ArrowLeft className="h-3 w-3" />
               All ideas
@@ -443,8 +443,8 @@ export function MapsView() {
                   onClick={() => setActiveMapId(m.id)}
                   className={`rounded-full px-3 py-1 text-[11px] font-semibold tracking-wide cursor-pointer transition-all truncate max-w-[230px] ${
                     active
-                      ? 'bg-[#91F0A9] text-[#071B14] shadow-[0_0_16px_rgba(145,240,169,0.55)]'
-                      : 'border border-white/10 bg-white/[0.04] text-[#9BAFA3] hover:text-white'
+                      ? 'bg-[var(--nap-accent-bright)] text-[var(--nap-bg-canvas)] shadow-[0_0_16px_rgba(var(--nap-accent-rgb),0.55)]'
+                      : 'border border-white/10 bg-white/[0.04] text-[var(--nap-text-secondary)] hover:text-white'
                   }`}
                 >
                   {m.title}
@@ -472,14 +472,14 @@ export function MapsView() {
         className="relative flex-1"
         style={{
           background:
-            'radial-gradient(600px 460px at 50% 48%, rgba(var(--nap-accent-rgb), 0.16) 0%, rgba(16, 62, 38, 0.14) 55%, rgba(4, 15, 11, 0.96) 100%)',
+            'radial-gradient(600px 460px at 50% 48%, rgba(var(--nap-accent-rgb), 0.16) 0%, rgba(var(--nap-accent-rgb), 0.05) 55%, var(--nap-bg-deep) 100%)',
         }}
       >
         {/* Subtle decorative concentric ring behind hub matching video */}
         {currentMap?.isHub && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#91F0A9]/12"
+            className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[var(--nap-accent-bright)]/12"
           />
         )}
 
@@ -497,23 +497,23 @@ export function MapsView() {
           minZoom={0.3}
           maxZoom={2}
         >
-          <Background color="rgba(145, 240, 169, 0.08)" gap={32} size={1} />
+          <Background color="rgba(var(--nap-accent-rgb), 0.08)" gap={32} size={1} />
           <Controls showInteractive={false} />
         </ReactFlow>
 
-        <div className="pointer-events-none absolute bottom-3 right-4 rounded-full border border-white/10 bg-[#071B14]/80 px-3 py-1 text-[10px] text-[#8FA899] backdrop-blur-sm">
+        <div className="pointer-events-none absolute bottom-3 right-4 rounded-full border border-white/10 bg-[var(--nap-bg-canvas)]/80 px-3 py-1 text-[10px] text-[var(--nap-text-secondary)] backdrop-blur-sm">
           Drag nodes to arrange · Click + to branch · Click edge to disconnect · Click pillar to open
         </div>
       </div>
       ) : (
       <div className="relative flex-1 flex flex-col items-center justify-center text-center gap-3 p-8">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-[#91F0A9]/40 bg-[#55D98A]/10 text-[#91F0A9]">
+        <div className="flex h-16 w-16 items-center justify-center rounded-full border border-dashed border-[var(--nap-accent-bright)]/40 bg-[var(--nap-accent)]/10 text-[var(--nap-accent-bright)]">
           <GitFork className="h-7 w-7" />
         </div>
-        <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[#F0F6EF]">
+        <h2 className="font-display text-2xl font-bold uppercase tracking-wide text-[var(--nap-text-main)]">
           No mind maps yet
         </h2>
-        <p className="max-w-sm text-xs leading-relaxed text-[#8DA899]">
+        <p className="max-w-sm text-xs leading-relaxed text-[var(--nap-text-secondary)]">
           Map out a big project, yearly vision, or life pillar with connected nodes and nested branches.
         </p>
         <button
@@ -538,16 +538,16 @@ export function MapsView() {
           <form
             onSubmit={saveNodeEdit}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#55D98A]/30 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/30 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">Edit Node</h3>
-              <button type="button" onClick={() => setEditingNode(null)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setEditingNode(null)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Label</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Label</label>
               <textarea
                 rows={2}
                 value={editingNode.label}
@@ -557,7 +557,7 @@ export function MapsView() {
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[#9BAFA3]">Description</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Description</label>
               <input
                 value={editingNode.description ?? ''}
                 onChange={(e) => setEditingNode({ ...editingNode, description: e.target.value })}
@@ -576,13 +576,13 @@ export function MapsView() {
                   Delete
                 </button>
               ) : (
-                <span className="text-[10px] text-[#6F8A7B]">Root node</span>
+                <span className="text-[10px] text-[var(--nap-text-muted)]">Root node</span>
               )}
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => setEditingNode(null)}
-                  className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[#DCE9DE] cursor-pointer"
+                  className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[var(--nap-text-main)] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -606,11 +606,11 @@ export function MapsView() {
           <form
             onSubmit={createNewMap}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[#55D98A]/30 bg-[#0C2119] p-5 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/30 bg-[var(--nap-bg-modal)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-display text-xl font-bold uppercase">New Mind Map</h3>
-              <button type="button" onClick={() => setNewMapModal(false)} className="text-[#9BAFA3] cursor-pointer">
+              <button type="button" onClick={() => setNewMapModal(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
                 <X className="h-4 w-4" />
               </button>
             </div>
@@ -626,7 +626,7 @@ export function MapsView() {
               <button
                 type="button"
                 onClick={() => setNewMapModal(false)}
-                className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[#DCE9DE] cursor-pointer"
+                className="rounded-xl border border-white/10 px-4 py-1.5 text-xs text-[var(--nap-text-main)] cursor-pointer"
               >
                 Cancel
               </button>

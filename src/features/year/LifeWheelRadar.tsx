@@ -76,7 +76,7 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
             })
             .join(' ')}
           fill="none"
-          stroke={ring === 10 ? 'rgba(180,220,190,0.28)' : 'rgba(145,190,160,0.14)'}
+          stroke={ring === 10 ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.11)'}
           strokeWidth={ring === 10 ? '1.2' : '1'}
         />
       ))}
@@ -91,7 +91,7 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
             y1={cy}
             x2={end.x}
             y2={end.y}
-            stroke="rgba(160, 205, 175, 0.16)"
+            stroke="rgba(255, 255, 255, 0.13)"
             strokeWidth="1"
           />
         );
@@ -102,7 +102,7 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
         <polygon
           points={polygonPoints}
           fill="url(#nap-wheel-fill)"
-          stroke="#E4FFEA"
+          stroke="var(--nap-accent-soft)"
           strokeWidth="2"
           filter="url(#nap-wheel-glow)"
           style={{ transition: draggingKey ? undefined : 'all 220ms cubic-bezier(0.22,1,0.36,1)' }}
@@ -121,9 +121,9 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
               y={labelPos.y}
               textAnchor="middle"
               dominantBaseline="middle"
-              className="fill-[#E7F3EA] font-display text-[11px] font-bold tracking-[0.08em] uppercase"
+              className="fill-[var(--nap-text-main)] font-display text-[11px] font-bold tracking-[0.08em] uppercase"
             >
-              {s.label} <tspan className={s.score > 0 ? 'fill-[#91F0A9]' : 'fill-[#657E70]'}>{s.score > 0 ? s.score : '—'}</tspan>
+              {s.label} <tspan className={s.score > 0 ? 'fill-[var(--nap-accent-bright)]' : 'fill-[var(--nap-text-muted)]'}>{s.score > 0 ? s.score : '—'}</tspan>
             </text>
             {/* Larger invisible hit area for easy dragging */}
             <circle
@@ -149,12 +149,12 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
                 cx={p.x}
                 cy={p.y}
                 r={isDragging ? 7 : 5}
-                fill="#F5FFF6"
-                stroke="#082417"
+                fill="var(--nap-accent-soft)"
+                stroke="var(--nap-accent-ink)"
                 strokeWidth="1.5"
                 className="pointer-events-none"
                 style={{
-                  filter: 'drop-shadow(0 0 8px rgba(145,240,169,0.9))',
+                  filter: 'drop-shadow(0 0 8px rgba(var(--nap-accent-rgb),0.9))',
                   transition: 'r 120ms ease',
                 }}
               />
@@ -163,8 +163,8 @@ export function LifeWheelRadar({ scores, onChangeScore }: LifeWheelRadarProps) {
                 cx={p.x}
                 cy={p.y}
                 r={4}
-                fill="rgba(145, 240, 169, 0.25)"
-                stroke="rgba(145, 240, 169, 0.5)"
+                fill="rgba(var(--nap-accent-rgb), 0.25)"
+                stroke="rgba(var(--nap-accent-rgb), 0.5)"
                 strokeWidth="1"
                 className="pointer-events-none"
               />
