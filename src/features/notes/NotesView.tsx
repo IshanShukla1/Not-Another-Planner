@@ -1,0 +1,374 @@
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import {
+  Archive,
+  ArrowUpRight,
+  Check,
+  FileText,
+  Pin,
+  Plus,
+  Search,
+  Trash2,
+} from 'lucide-react';
+import { db, createId } from '../../db/database';
+import { getTodayKey } from '../../lib/dates';
+import type { NoteItem } from '../../types/models';
+import { useToast } from '../../components/ui/ToastProvider';
+import { ReadingRoom } from './ReadingRoom';
+
+const NOTE_CATEGORIES = ['All', 'Intentions', 'Reading', 'Routines', 'Travel', 'Work', 'Captured'];
+
+export function NotesView() {
+  const [mode, setMode] = useState<'notes' | 'reading'>('notes');
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All');
+  const [showArchived, setShowArchived] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [quickCapture, setQuickCapture] = useState('');
+  const [saveState, setSaveState] = useState<'idle' | 'saved'>('idle');
+  const { pushToast } = useToast();
+
+  const notes = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return notes
+      .filter((n) => (showArchived ? n.archived : !n.archived))
+      .filter((n) => category === 'All' || n.category === category)
+      .filter(
+        (n) =>
+          !q ||
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q) ||
+          n.category.toLowerCase().includes(q)
+      )
+      .sort((a, b) => Number(b.pinned) - Number(a.pinned) || b.updatedAt.localeCompare(a.updatedAt));
+  }, [notes, search, category, showArchived]);
+
+  const selectedNote: NoteItem | undefined =
+    filtered.find((n) => n.id === selectedId) ?? filtered[0];
+
+  const createNote = async (title = 'Untitled note', content = '', cat = 'Captured') => {
+    const nowIso = new Date().toISOString();
+    const id = createId('note');
+    await db.notes.add({
+      id,
+      title,
+      content,
+      category: cat,
+      pinned: false,
+      archived: false,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    });
+    setShowArchived(false);
+    setCategory('All');
+    setSelectedId(id);
+  };
+
+  const handleQuickCapture = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const lines = quickCapture
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (lines.length === 0) return;
+    const nowIso = new Date().toISOString();
+    let lastId = '';
+    for (const line of lines) {
+      lastId = createId('note');
+      await db.notes.add({
+        id: lastId,
+        title: line.slice(0, 64),
+        content: line,
+        category: 'Captured',
+        pinned: false,
+        archived: false,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      });
+    }
+    setQuickCapture('');
+    setSelectedId(lastId);
+    pushToast({ text: `Saved ${lines.length} captured note${lines.length > 1 ? 's' : ''}.`, variant: 'success' });
+  };
+
+  const updateNote = async (id: string, patch: Partial<NoteItem>) => {
+    await db.notes.update(id, { ...patch, updatedAt: new Date().toISOString() });
+    setSaveState('saved');
+    window.setTimeout(() => setSaveState('idle'), 1100);
+  };
+
+  const convertToTask = async (note: NoteItem) => {
+    await db.tasks.add({
+      id: createId('tsk'),
+      title: note.title.trim() || 'Task from note',
+      description: note.content.slice(0, 120),
+      bucket: 'plan',
+      date: getTodayKey(),
+      priority: 'medium',
+      category: note.category,
+      completed: false,
+      sortOrder: Date.now() % 10000,
+      createdAt: new Date().toISOString(),
+    });
+    pushToast({ text: `Converted "${note.title}" to Today's Plan task.`, variant: 'success' });
+  };
+
+  const deleteNote = async (id: string) => {
+    await db.notes.delete(id);
+    if (selectedId === id) setSelectedId(null);
+    pushToast({ text: 'Note deleted.', variant: 'default' });
+  };
+
+  return (
+    <div className="space-y-3">
+      {/* Mode switcher: Notes | Reading Room */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex rounded-full border border-white/12 bg-black/30 p-0.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setMode('notes')}
+            className={`rounded-full px-4 py-1 font-semibold cursor-pointer transition-all ${
+              mode === 'notes' ? 'nap-nav-active' : 'text-[#9BAFA3] hover:text-white'
+            }`}
+          >
+            Notes
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode('reading')}
+            className={`rounded-full px-4 py-1 font-semibold cursor-pointer transition-all ${
+              mode === 'reading' ? 'nap-nav-active' : 'text-[#9BAFA3] hover:text-white'
+            }`}
+          >
+            Reading Room
+          </button>
+        </div>
+      </div>
+
+      {mode === 'reading' ? (
+        <ReadingRoom />
+      ) : (
+        <>
+      {/* Quick Capture Bar */}
+      <section className="nap-card p-4">
+        <form onSubmit={handleQuickCapture} className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+          <div className="nap-card-label shrink-0">
+            <span className="nap-icon-badge">
+              <FileText className="h-3 w-3" />
+            </span>
+            Quick Note
+          </div>
+          <textarea
+            rows={1}
+            value={quickCapture}
+            onChange={(e) => setQuickCapture(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                void handleQuickCapture(e);
+              }
+            }}
+            placeholder="Capture a thought (Shift+Enter for multiple lines)..."
+            className="nap-pill-input flex-1 resize-none rounded-xl px-3 py-2 text-xs sm:text-sm"
+          />
+          <button type="submit" className="nap-glow-btn rounded-xl px-4 py-2 text-xs shrink-0 cursor-pointer">
+            Save Thought
+          </button>
+        </form>
+      </section>
+
+      {/* Master / Detail Notes Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 min-h-[520px]">
+        {/* Left List */}
+        <section className="lg:col-span-4 nap-card p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#6F8A7B]" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search notes..."
+                className="nap-pill-input w-full rounded-xl pl-8 pr-3 py-1.5 text-xs"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => void createNote()}
+              className="nap-glow-btn flex h-8 w-8 items-center justify-center rounded-xl shrink-0 cursor-pointer"
+              aria-label="Create new note"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1">
+            {NOTE_CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold cursor-pointer transition-colors ${
+                  category === cat
+                    ? 'bg-[#EEF5EE] text-[#071B14]'
+                    : 'bg-white/[0.04] text-[#9BAFA3] hover:text-white'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setShowArchived((v) => !v)}
+              className={`ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold cursor-pointer ${
+                showArchived ? 'bg-[#EAB4BF]/25 text-[#EAB4BF]' : 'text-[#7D9889] hover:text-white'
+              }`}
+            >
+              <Archive className="h-3 w-3" />
+              {showArchived ? 'Archived' : 'Archive'}
+            </button>
+          </div>
+
+          <ul className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+            {filtered.length === 0 ? (
+              <li className="py-10 text-center space-y-1">
+                <div className="text-xs font-medium text-[#8DA899]">
+                  {notes.length === 0 ? 'No notes yet' : 'No notes match your filter.'}
+                </div>
+                {notes.length === 0 && (
+                  <div className="text-[11px] text-[#657E70]">Capture your first thought above.</div>
+                )}
+              </li>
+            ) : (
+              filtered.map((n) => {
+                const active = selectedNote?.id === n.id;
+                return (
+                  <li key={n.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(n.id)}
+                      className={`w-full rounded-xl border p-3 text-left transition-all cursor-pointer ${
+                        active
+                          ? 'border-[#91F0A9]/55 bg-[#55D98A]/12'
+                          : 'border-white/[0.07] bg-black/20 hover:border-white/20'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#F0F6EF] truncate">
+                          {n.title || 'Untitled note'}
+                        </span>
+                        {n.pinned && <Pin className="h-3 w-3 text-[#91F0A9] shrink-0 fill-[#91F0A9]" />}
+                      </div>
+                      <p className="mt-1 text-[11px] text-[#8DA899] line-clamp-2">
+                        {n.content || 'Empty note...'}
+                      </p>
+                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#657E70]">
+                        <span>{n.category}</span>
+                        <span>{n.updatedAt.slice(0, 10)}</span>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </section>
+
+        {/* Right Editor */}
+        <section className="lg:col-span-8 nap-card p-5 flex flex-col">
+          {selectedNote ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/[0.08]">
+                <div className="flex items-center gap-2">
+                  <select
+                    value={selectedNote.category}
+                    onChange={(e) => void updateNote(selectedNote.id, { category: e.target.value })}
+                    className="nap-pill-input rounded-full px-3 py-1 text-xs bg-[#071B14]"
+                  >
+                    {NOTE_CATEGORIES.filter((c) => c !== 'All').map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  {saveState === 'saved' && (
+                    <span className="inline-flex items-center gap-1 text-[11px] text-[#91F0A9]">
+                      <Check className="h-3 w-3" /> Saved
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void convertToTask(selectedNote)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#55D98A]/30 bg-[#55D98A]/10 px-3 py-1 text-xs font-medium text-[#91F0A9] hover:bg-[#55D98A]/20 cursor-pointer"
+                  >
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                    To Task
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void updateNote(selectedNote.id, { pinned: !selectedNote.pinned })}
+                    className={`rounded-full border p-1.5 cursor-pointer ${
+                      selectedNote.pinned
+                        ? 'border-[#91F0A9] bg-[#55D98A]/20 text-[#91F0A9]'
+                        : 'border-white/10 text-[#9BAFA3] hover:text-white'
+                    }`}
+                    title={selectedNote.pinned ? 'Unpin' : 'Pin'}
+                  >
+                    <Pin className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void updateNote(selectedNote.id, { archived: !selectedNote.archived })}
+                    className="rounded-full border border-white/10 p-1.5 text-[#9BAFA3] hover:text-white cursor-pointer"
+                    title={selectedNote.archived ? 'Restore' : 'Archive'}
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void deleteNote(selectedNote.id)}
+                    className="rounded-full border border-white/10 p-1.5 text-[#9BAFA3] hover:text-[#EAB4BF] cursor-pointer"
+                    title="Delete note"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <input
+                value={selectedNote.title}
+                onChange={(e) => void updateNote(selectedNote.id, { title: e.target.value })}
+                placeholder="Note title..."
+                className="mt-4 bg-transparent font-display text-3xl font-bold text-[#F5FAF5] placeholder:text-[#556E61] focus:outline-none"
+              />
+              <textarea
+                value={selectedNote.content}
+                onChange={(e) => void updateNote(selectedNote.id, { content: e.target.value })}
+                placeholder="Write freely — autosaved to local IndexedDB..."
+                className="mt-3 flex-1 min-h-[320px] resize-none bg-transparent text-sm leading-relaxed text-[#DCE9DE] placeholder:text-[#556E61] focus:outline-none"
+              />
+            </>
+          ) : (
+            <div className="flex flex-1 flex-col items-center justify-center text-center gap-3 py-16">
+              <FileText className="h-10 w-10 text-[#55D98A]/45" />
+              <p className="text-sm text-[#9BAFA3]">Select a note or create a fresh one.</p>
+              <button
+                type="button"
+                onClick={() => void createNote()}
+                className="nap-glow-btn rounded-full px-4 py-2 text-xs cursor-pointer"
+              >
+                New Note
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+        </>
+      )}
+    </div>
+  );
+}

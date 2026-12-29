@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NOT ANOTHER PLANNER — Official User Manual v1.0</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    :root {
+      --bg-deep: #04100b;
+      --bg-canvas: #061812;
+      --card-top: rgba(16, 42, 32, 0.92);
+      --card-bottom: rgba(9, 25, 19, 0.96);
+      --border: rgba(122, 206, 152, 0.18);
+      --border-strong: rgba(145, 240, 169, 0.34);
+      --accent: #55d98a;
+      --accent-bright: #91f0a9;
+      --text-main: #f0f6ef;
+      --text-secondary: #a2b7aa;
+      --text-muted: #6c8778;
+      --pink-muted: #eab4bf;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      width: 210mm;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 9.2pt;
+      line-height: 1.5;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      position: relative;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      background:
+        radial-gradient(520px 360px at 8% -4%, rgba(76, 208, 124, 0.28) 0%, rgba(28, 98, 56, 0.10) 48%, transparent 75%),
+        radial-gradient(460px 380px at 96% 98%, rgba(62, 186, 114, 0.15) 0%, transparent 70%),
+        linear-gradient(175deg, #071d15 0%, #05140f 55%, #030d0a 100%);
+      padding: 17mm 16mm 16mm;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Running Header / Footer on content pages */
+    .run-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 4mm;
+      margin-bottom: 6mm;
+      border-bottom: 1px solid rgba(122, 206, 152, 0.16);
+      font-size: 7.2pt;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .run-header-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.2mm;
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 700;
+      font-size: 9pt;
+      color: var(--text-secondary);
+      letter-spacing: 0.1em;
+    }
+    .run-header-brand img {
+      width: 4.6mm;
+      height: 4.6mm;
+      border-radius: 1.2mm;
+    }
+
+    .run-footer {
+      margin-top: auto;
+      padding-top: 3.5mm;
+      border-top: 1px solid rgba(122, 206, 152, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 7.2pt;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    .page-num {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+
+    /* Typography */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 2mm;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      margin-bottom: 2mm;
+    }
+    .eyebrow-dot {
+      width: 2mm;
+      height: 2mm;
+      border-radius: 999px;
+      background: var(--accent-bright);
+      box-shadow: 0 0 8px rgba(145, 240, 169, 0.8);
+    }
+
+    h1.display {
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 0.92;
+      color: #f6fbf6;
+    }
+
+    h2.section-title {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 26pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 0.96;
+      color: #f5faf5;
+      margin-bottom: 2.5mm;
+    }
+
+    h3.card-title {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 11.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-main);
+      margin-bottom: 1.8mm;
+    }
+
+    .lead {
+      font-size: 9.5pt;
+      color: var(--text-secondary);
+      line-height: 1.55;
+      margin-bottom: 5mm;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: linear-gradient(165deg, var(--card-top) 0%, var(--card-bottom) 100%);
+      border: 1px solid var(--border);
+      border-radius: 3.5mm;
+      padding: 4.5mm 5mm;
+    }
+
+    .card-hero {
+      background: radial-gradient(130% 130% at 15% 10%, rgba(92, 224, 134, 0.48) 0%, rgba(36, 134, 78, 0.36) 44%, rgba(14, 50, 33, 0.92) 90%);
+      border: 1px solid var(--border-strong);
+      border-radius: 4mm;
+      padding: 5mm 5.5mm;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5mm;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 3.2mm;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.8mm;
+    }
+
+    .shot-frame {
+      border-radius: 3.5mm;
+      overflow: hidden;
+      border: 1px solid rgba(145, 240, 169, 0.28);
+      background: #04100b;
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.9);
+      margin-bottom: 4.5mm;
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+    .shot-caption {
+      font-size: 7.4pt;
+      color: var(--text-muted);
+      padding: 2mm 3.5mm;
+      background: rgba(5, 18, 13, 0.94);
+      border-top: 1px solid rgba(122, 206, 152, 0.14);
+      letter-spacing: 0.03em;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8mm;
+    }
+    .feature-list li {
+      position: relative;
+      padding-left: 3.6mm;
+      font-size: 8.6pt;
+      color: #cfe0d4;
+      line-height: 1.42;
+    }
+    .feature-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 1.8mm;
+      width: 1.5mm;
+      height: 1.5mm;
+      border-radius: 999px;
+      background: var(--accent-bright);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.8mm 2.6mm;
+      border-radius: 999px;
+      font-size: 7pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(85, 217, 138, 0.14);
+      border: 1px solid rgba(145, 240, 169, 0.30);
+      color: var(--accent-bright);
+    }
+
+    /* TOC styles */
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8mm;
+    }
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 3mm;
+      padding: 2.2mm 3.2mm;
+      border-radius: 2.5mm;
+      background: rgba(14, 36, 27, 0.65);
+      border: 1px solid rgba(122, 206, 152, 0.12);
+    }
+    .toc-num {
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 700;
+      font-size: 10.5pt;
+      color: var(--accent-bright);
+      width: 6mm;
+      flex-shrink: 0;
+    }
+    .toc-label {
+      font-weight: 600;
+      font-size: 8.8pt;
+      color: var(--text-main);
+    }
+    .toc-dots {
+      flex: 1;
+      border-bottom: 1px dotted rgba(145, 240, 169, 0.25);
+      margin: 0 2mm;
+    }
+    .toc-page {
+      font-family: "Barlow Condensed", sans-serif;
+      font-weight: 700;
+      font-size: 10pt;
+      color: var(--text-secondary);
+    }
+
+    table.clean {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.2pt;
+    }
+    table.clean th {
+      text-align: left;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 8.8pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      padding: 2.2mm 2.8mm;
+      border-bottom: 1px solid rgba(145, 240, 169, 0.25);
+    }
+    table.clean td {
+      padding: 2.2mm 2.8mm;
+      border-bottom: 1px solid rgba(122, 206, 152, 0.1);
+      color: #d2e2d7;
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    code.mono {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 7.4pt;
+      color: var(--accent-bright);
+      background: rgba(4, 14, 10, 0.8);
+      border: 1px solid rgba(145, 240, 169, 0.18);
+      border-radius: 1.2mm;
+      padding: 0.4mm 1.5mm;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PAGE 1: COVER ================= -->
+  <section class="page" id="cover" style="padding: 22mm 20mm; justify-content: space-between; background: radial-gradient(620px 520px at 18% 14%, rgba(86, 224, 132, 0.42) 0%, rgba(30, 114, 66, 0.20) 45%, transparent 74%), radial-gradient(500px 440px at 88% 82%, rgba(70, 198, 128, 0.24) 0%, transparent 70%), linear-gradient(165deg, #071e15 0%, #04120c 60%, #020806 100%);">
+    <!-- Top bar -->
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:3.5mm;">
+        <img src="assets/app-icon.png" alt="Not Another Planner Icon" style="width:14mm; height:14mm; border-radius:3.5mm; box-shadow: 0 0 28px rgba(85,217,138,0.55);" />
+        <div>
+          <div style="font-family:'Barlow Condensed',sans-serif; font-size:11pt; font-weight:700; letter-spacing:0.16em; text-transform:uppercase; color:#d8f9e1;">Official User Manual</div>
+          <div style="font-size:8pt; color:#8ea89a; letter-spacing:0.08em;">Welcome Edition · Version 1.0.0</div>
+        </div>
+      </div>
+      <span class="pill">Windows Desktop</span>
+    </div>
+
+    <!-- Main Title & Abstract Visual -->
+    <div style="position:relative; margin: 12mm 0;">
+      <!-- Subtle decorative concentric rings inspired by Mind Maps & Hero Ring -->
+      <svg viewBox="0 0 500 220" style="width:100%; height:auto; margin-bottom:8mm; opacity:0.92;" aria-hidden="true">
+        <defs>
+          <radialGradient id="cglow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#91f0a9" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#55d98a" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="250" cy="110" r="100" fill="url(#cglow)" />
+        <circle cx="250" cy="110" r="88" fill="none" stroke="rgba(145,240,169,0.18)" stroke-dasharray="4 6" stroke-width="1.2"/>
+        <circle cx="250" cy="110" r="56" fill="none" stroke="rgba(145,240,169,0.28)" stroke-width="1.2"/>
+        <!-- Mini orbiting dots -->
+        <line x1="250" y1="110" x2="122" y2="62" stroke="rgba(218,250,224,0.45)" stroke-dasharray="3 4" stroke-width="1.2"/>
+        <line x1="250" y1="110" x2="378" y2="62" stroke="rgba(218,250,224,0.45)" stroke-dasharray="3 4" stroke-width="1.2"/>
+        <line x1="250" y1="110" x2="146" y2="176" stroke="rgba(218,250,224,0.45)" stroke-dasharray="3 4" stroke-width="1.2"/>
+        <line x1="250" y1="110" x2="354" y2="176" stroke="rgba(218,250,224,0.45)" stroke-dasharray="3 4" stroke-width="1.2"/>
+        <circle cx="122" cy="62" r="20" fill="#0b2219" stroke="rgba(145,240,169,0.55)" stroke-width="1.2"/>
+        <text x="122" y="65" text-anchor="middle" fill="#dcfbe4" font-family="Barlow Condensed" font-size="9" font-weight="700" letter-spacing="1">TODAY</text>
+        <circle cx="378" cy="62" r="20" fill="#0b2219" stroke="rgba(145,240,169,0.55)" stroke-width="1.2"/>
+        <text x="378" y="65" text-anchor="middle" fill="#dcfbe4" font-family="Barlow Condensed" font-size="9" font-weight="700" letter-spacing="1">WEEK</text>
+        <circle cx="146" cy="176" r="20" fill="#0b2219" stroke="rgba(145,240,169,0.55)" stroke-width="1.2"/>
+        <text x="146" y="179" text-anchor="middle" fill="#dcfbe4" font-family="Barlow Condensed" font-size="9" font-weight="700" letter-spacing="1">MAPS</text>
+        <circle cx="354" cy="176" r="20" fill="#0b2219" stroke="rgba(145,240,169,0.55)" stroke-width="1.2"/>
+        <text x="354" y="179" text-anchor="middle" fill="#dcfbe4" font-family="Barlow Condensed" font-size="9" font-weight="700" letter-spacing="1">NOTES</text>
+        <circle cx="250" cy="110" r="32" fill="#e9fced" stroke="#6fe396" stroke-width="3"/>
+        <text x="250" y="114" text-anchor="middle" fill="#072015" font-family="Barlow Condensed" font-size="14" font-weight="800" letter-spacing="1">2027</text>
+      </svg>
+
+      <h1 class="display" style="font-size:52pt; line-height:0.88; margin-bottom:4mm;">
+        NOT ANOTHER<br/>PLANNER
+      </h1>
+      <p style="font-size:14pt; font-weight:500; color:#b7e6c4; letter-spacing:0.01em; margin-bottom:9mm;">
+        <em>Your personal space for a more intentional life.</em>
+      </p>
+
+      <div class="card-hero" style="padding:7mm 8mm;">
+        <div style="font-size:10pt; line-height:1.68; color:#edf8ef;">
+          <p style="font-weight:600; margin-bottom:3mm;">Welcome to Not Another Planner.</p>
+          <p style="margin-bottom:3mm;">This is more than a place to organise tasks. It is a space to collect your thoughts, build meaningful habits, organise your time, and work towards the life you envision.</p>
+          <p style="margin-bottom:3mm;">There is no perfect way to use it. Start small, stay consistent, and make this space your own.</p>
+          <p style="font-family:'Barlow Condensed',sans-serif; font-size:13pt; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:#e6faec;">One day at a time.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom metadata -->
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid rgba(145,240,169,0.2); padding-top:4mm; font-size:8pt; color:#8ba697;">
+      <div>Local-first desktop workspace · Windows 10/11 (64-bit)</div>
+      <div style="font-family:'Barlow Condensed',sans-serif; font-size:10pt; font-weight:700; color:#91f0a9; letter-spacing:0.1em;">EDITION 1.0</div>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 2: TOC & GETTING STARTED ================= -->
+  <section class="page" id="toc">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>Contents &amp; Getting Started</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>Guide Overview</div>
+    <h2 class="section-title">Table of Contents</h2>
+    <p class="lead" style="margin-bottom:4mm;">Click any chapter below to jump directly to its guide.</p>
+
+    <div class="toc-list" style="margin-bottom:6mm;">
+      <a class="toc-item" href="#getting-started"><span class="toc-num">01</span><span class="toc-label">Getting Started &amp; First Launch</span><span class="toc-dots"></span><span class="toc-page">02</span></a>
+      <a class="toc-item" href="#today"><span class="toc-num">02</span><span class="toc-label">TODAY — Your Daily Space</span><span class="toc-dots"></span><span class="toc-page">03</span></a>
+      <a class="toc-item" href="#week"><span class="toc-num">03</span><span class="toc-label">WEEK — Interactive Scheduling</span><span class="toc-dots"></span><span class="toc-page">04</span></a>
+      <a class="toc-item" href="#year"><span class="toc-num">04</span><span class="toc-label">2027 — Yearly Life Dashboard</span><span class="toc-dots"></span><span class="toc-page">05</span></a>
+      <a class="toc-item" href="#maps"><span class="toc-num">05</span><span class="toc-label">MAPS — Visual Mind Mapping</span><span class="toc-dots"></span><span class="toc-page">06</span></a>
+      <a class="toc-item" href="#notes-me"><span class="toc-num">06</span><span class="toc-label">NOTES &amp; ME — Capture &amp; Preferences</span><span class="toc-dots"></span><span class="toc-page">07</span></a>
+      <a class="toc-item" href="#themes"><span class="toc-num">07</span><span class="toc-label">Dynamic Time &amp; Day Themes</span><span class="toc-dots"></span><span class="toc-page">08</span></a>
+      <a class="toc-item" href="#workflows"><span class="toc-num">08</span><span class="toc-label">Make the Most of Your Day</span><span class="toc-dots"></span><span class="toc-page">09</span></a>
+      <a class="toc-item" href="#data"><span class="toc-num">09</span><span class="toc-label">Data, Privacy, Backups &amp; Troubleshooting</span><span class="toc-dots"></span><span class="toc-page">10</span></a>
+    </div>
+
+    <div id="getting-started" style="border-top:1px solid rgba(122,206,152,0.16); padding-top:5mm;">
+      <div class="eyebrow"><span class="eyebrow-dot"></span>01 · Getting Started</div>
+      <h2 class="section-title" style="font-size:21pt;">Your First Five Minutes</h2>
+      <p class="lead" style="margin-bottom:4mm;">
+        Not Another Planner is a calm, standalone Windows desktop workspace combining daily planning, habit tracking, weekly scheduling, yearly goals, mind maps, and notes. Everything lives locally on your computer — no account, no subscription, and no localhost server required.
+      </p>
+
+      <div class="grid-2" style="margin-bottom:4mm;">
+        <div class="card">
+          <h3 class="card-title">Launching the App</h3>
+          <ul class="feature-list">
+            <li>Open <strong>Not Another Planner</strong> from the Windows Start Menu or your desktop shortcut.</li>
+            <li>It runs in its own native desktop window powered by WebView2 — no browser tab or terminal needed.</li>
+            <li>On the very first launch, you start with a completely clean slate free of sample clutter.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">First-Time Tutorial (30–60s)</h3>
+          <ul class="feature-list">
+            <li>A concise 5-step guided spotlight walks through <strong>Today</strong>, <strong>Week</strong>, <strong>2027</strong>, <strong>Maps &amp; Notes</strong>, and <strong>Me</strong>.</li>
+            <li>Use <strong>Back</strong>, <strong>Next</strong>, or <strong>Skip tutorial</strong> anytime. Once dismissed or finished, it will not reappear on restart.</li>
+            <li>Want a refresher later? Select <strong>Replay Tutorial</strong> inside <strong>Me → Profile</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="shot-frame" style="margin-bottom:4mm;">
+        <img src="assets/onboarding.png" alt="First-time onboarding tutorial spotlight" />
+        <div class="shot-caption">Figure 1 — The compact 5-step guided walkthrough highlights each section right in the navigation bar.</div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Navigating the Workspace</h3>
+        <p style="font-size:8.4pt; color:var(--text-secondary); line-height:1.5;">
+          The floating capsule bar across the top keeps every section one click away: <strong>Today</strong> (daily dashboard), <strong>Week</strong> (7-day drag-and-drop calendar), <strong>2027</strong> (yearly goals, life wheel, and heatmap), <strong>Maps</strong> (interactive mind maps), <strong>Notes</strong> (searchable ideas), and <strong>Me</strong> (profile, themes, targets, and backups). The right corner shows your live local time, date, and a quick ambient-glow toggle.
+        </p>
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>Official User Manual · v1.0.0</span>
+      <span class="page-num">02</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 3: TODAY ================= -->
+  <section class="page" id="today">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>02 · Today Dashboard</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>02 · Daily Operating System</div>
+    <h2 class="section-title">TODAY — Your Daily Space</h2>
+    <p class="lead">Everything that matters today is arranged on a single dense, calm canvas. Checking off any habit, task, or daily tracker updates your completion ring, weekly stats, and yearly heatmap automatically.</p>
+
+    <div class="shot-frame">
+      <img src="assets/today.png" alt="TODAY dashboard view" />
+      <div class="shot-caption">Figure 2 — Your clean TODAY dashboard ready for your own routines, tasks, and daily metrics.</div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:3.5mm;">
+      <div class="card">
+        <h3 class="card-title">Date Hero &amp; Daily Ring</h3>
+        <p style="font-size:8.4pt; color:#cfe0d4;">Displays today's date, a time-aware greeting, your next upcoming task, days remaining until the focus year, and a circular progress ring reflecting real habits, tasks, water, sleep, movement, reading, and check-ins completed today.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Clear Your Head</h3>
+        <p style="font-size:8.4pt; color:#cfe0d4;">Type multiple thoughts one per line (autosaved continuously). Click <strong>Sort it →</strong> to parse dates, times, and recurring days automatically into scheduled calendar events, tasks, or captured notes. Prefix with <code class="mono">note:</code> to save directly as a note.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Top 3 &amp; Today's Plan</h3>
+        <p style="font-size:8.4pt; color:#cfe0d4;">Pick up to three anchor priorities in <strong>Top 3</strong>. Use <strong>Today's Plan</strong> for time-grouped Morning, Afternoon, and Evening blocks — edit, reorder, set priorities, or quick-add natural lines like <code class="mono">lunch with Sam 1pm</code>. Unscheduled items live in <strong>The List</strong> and promote to Today in one click.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Water, Sleep &amp; Move</h3>
+        <ul class="feature-list">
+          <li><strong>Water:</strong> Tap the glass, dots, or <code class="mono">+</code>/<code class="mono">−</code> buttons. Values never go negative and persist per day.</li>
+          <li><strong>Sleep:</strong> Log duration in 30-minute steps or click any bar across the 7-night chart to update your weekly average.</li>
+          <li><strong>Move:</strong> Track daily active minutes against your goal with quick <code class="mono">+15</code> / <code class="mono">+5</code> / <code class="mono">−5</code> / <code class="mono">−10</code> pills.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Habits, Reading &amp; Check-In</h3>
+        <ul class="feature-list">
+          <li><strong>Habits:</strong> Check off routines with a 7-day dot strip and streak counter. Click <strong>+</strong> to create, edit, schedule days, or archive.</li>
+          <li><strong>Reading:</strong> Set your current book title and log daily pages alongside your weekly total.</li>
+          <li><strong>Check-In:</strong> One-tap Mood (Rough–Great) and Energy (Empty–Full) ratings.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Streaks, One Line &amp; Word of Year</h3>
+        <ul class="feature-list">
+          <li><strong>Streaks:</strong> Track habits to build or avoid. Logging a setback resets the current run without deleting your historical best.</li>
+          <li><strong>One Line a Day:</strong> Autosaved micro-journal keeping your most recent entries visible.</li>
+          <li><strong>Word of the Year:</strong> Click to set your guiding word and check off your pinned annual goal milestone.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>TODAY — Daily Space</span>
+      <span class="page-num">03</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 4: WEEK ================= -->
+  <section class="page" id="week">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>03 · Week Calendar</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>03 · Time-Blocking &amp; Rhythm</div>
+    <h2 class="section-title">WEEK — Interactive Scheduling</h2>
+    <p class="lead">Shape your week visually on a 7-day grid with smooth drag-and-drop, duration resizing, recurring routines, and live weekly statistics computed straight from your real records.</p>
+
+    <div class="shot-frame">
+      <img src="assets/week.png" alt="WEEK calendar view" />
+      <div class="shot-caption">Figure 3 — Seven-day scheduling grid with quick natural-language entry, expandable hours, and live weekly metrics.</div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4mm;">
+      <div class="card">
+        <h3 class="card-title">Creating &amp; Quick-Adding Events</h3>
+        <ul class="feature-list">
+          <li>Click any empty hourly slot to create an event directly at that day and time.</li>
+          <li>Or type naturally in the top-right bar — e.g. <code class="mono">focus block thu 2pm for 45 min</code> or <code class="mono">walk every day 6pm</code>.</li>
+          <li>Use the arrow buttons, <strong>This week</strong>, or the date picker to jump to any week in any year.</li>
+          <li>Toggle <strong>Earlier hours</strong> / <strong>Later hours</strong> beneath the grid to expand beyond 7am–9pm.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Editing, Rescheduling &amp; Undo</h3>
+        <ul class="feature-list">
+          <li>Click any scheduled block to open the floating editor: title, notes, date, start time, length, <strong>All day</strong>, category, and repeating weekday pills (<code class="mono">M T W T F S S</code>).</li>
+          <li>Drag any block between days or time slots to reschedule immediately.</li>
+          <li>Drag the bottom handle of an event to resize its duration in 15-minute steps.</li>
+          <li>Moving or deleting an event pops a soft <strong>Undo</strong> toast to restore the exact prior date and time.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Categories, Habit Matrix &amp; The Week in Numbers</h3>
+      <div class="grid-3" style="margin-top:2.5mm;">
+        <div>
+          <div class="pill" style="margin-bottom:1.5mm;">Categories</div>
+          <p style="font-size:8.2pt; color:#cfe0d4;">Organize events across coordinated muted tones: <strong>Focus</strong>, <strong>Health</strong>, <strong>Social</strong>, <strong>Routine</strong>, <strong>Personal</strong>, and <strong>Other</strong>. Weekends display a subtle dusty-pink header accent.</p>
+        </div>
+        <div>
+          <div class="pill" style="margin-bottom:1.5mm;">Habits This Week</div>
+          <p style="font-size:8.2pt; color:#cfe0d4;">Check off or backfill any habit directly inside the 7-day matrix below the calendar — changes reflect instantly on Today and the yearly heatmap.</p>
+        </div>
+        <div>
+          <div class="pill" style="margin-bottom:1.5mm;">The Week in Numbers</div>
+          <p style="font-size:8.2pt; color:#cfe0d4;">Live calculated totals for Habits Done, Tasks Done, Events Scheduled, Focus Time, Movement minutes, Average Sleep, and overall completion rate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>WEEK — Interactive Calendar</span>
+      <span class="page-num">04</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 5: 2027 YEARLY DASHBOARD ================= -->
+  <section class="page" id="year">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>04 · Yearly Dashboard</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>04 · Long-Term Direction</div>
+    <h2 class="section-title">2027 — Yearly Life Dashboard</h2>
+    <p class="lead">Zoom out from daily noise to guide the big picture. The yearly view adapts seamlessly to any year using the year arrows, letting you carry the same workspace into 2028 and beyond.</p>
+
+    <div class="shot-frame">
+      <img src="assets/year.png" alt="2027 yearly life dashboard" />
+      <div class="shot-caption">Figure 4 — Yearly Word of the Year, Life Wheel assessment, activity heatmap, and goals tracker.</div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:4mm;">
+      <div class="card">
+        <h3 class="card-title">Annual Goals &amp; Milestones</h3>
+        <ul class="feature-list">
+          <li>Create goals across Education, Career, Health, Finance, Relationships, Personal Growth, Travel, and Other.</li>
+          <li>Add checklists of milestones — progress percentages recalculate automatically as you check them off.</li>
+          <li>Star any goal to pin it directly onto your <strong>Today</strong> anchor card.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Interactive Life Wheel</h3>
+        <ul class="feature-list">
+          <li>Assess eight core areas: Body, Mind, Work, Money, Love, Family, Fun, and Growth (1–10).</li>
+          <li>Click segmented slider bars <em>or</em> drag white dots directly on the octagonal radar chart.</li>
+          <li>Displays your live average and highlights the lowest-scoring area to focus on first.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Annual Activity Heatmap</h3>
+        <ul class="feature-list">
+          <li>Every cell represents one real calendar day shaded by logged habits, tasks, water, sleep, movement, reading, check-ins, and journal lines.</li>
+          <li>Hover any square for a breakdown or click it to inspect that day's full log.</li>
+          <li>Switch cleanly between years with the compact pill selector.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-hero" style="padding:4.5mm 5.5mm;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:5mm;">
+        <div>
+          <h3 class="card-title" style="color:#f4fcf6; margin-bottom:1mm;">Word of the Year &amp; Copy Summary</h3>
+          <p style="font-size:8.4pt; color:#e4f7ea; line-height:1.45;">Click your word on the hero card to edit it anytime. Press <strong>Copy Summary</strong> to copy a clean Markdown snapshot of your word, Life Wheel scores, and goals to your clipboard for personal journaling or yearly review.</p>
+        </div>
+        <span class="pill" style="background:rgba(4,20,12,0.45); border-color:rgba(255,255,255,0.28); color:#fff; flex-shrink:0;">Any Year</span>
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>2027 — Yearly Life Dashboard</span>
+      <span class="page-num">05</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 6: MAPS ================= -->
+  <section class="page" id="maps">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>05 · Visual Mind Maps</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>05 · Radial &amp; Nested Thinking</div>
+    <h2 class="section-title">MAPS — Connect Your Ideas</h2>
+    <p class="lead">Some plans are too big for a checklist. Maps gives you an infinite dark-emerald canvas for visual brainstorming, project planning, and nested life pillars.</p>
+
+    <div class="shot-frame">
+      <img src="assets/maps.png" alt="MAPS interactive mind map view" />
+      <div class="shot-caption">Figure 5 — Clean Maps workspace ready to spawn your first mind map, radial hub, and branching nodes.</div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4mm;">
+      <div class="card">
+        <h3 class="card-title">Creating &amp; Branching</h3>
+        <ul class="feature-list">
+          <li>Click <strong>+ New Map</strong> (or <strong>Create your first mind map</strong> on a clean install) to start with a glowing central node.</li>
+          <li>Click the small <strong>+</strong> button beside any node to instantly spawn a connected branch or nested leaf node.</li>
+          <li>Click any node label to edit its title, add a description, or remove non-root nodes safely.</li>
+          <li>Maintain multiple independent mind maps and switch between them using the top pill bar.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Moving, Connecting &amp; Navigating</h3>
+        <ul class="feature-list">
+          <li>Drag any node freely anywhere on the canvas — exact coordinates autosave locally.</li>
+          <li>Drag from a hovered node handle to another node to create a new connection line.</li>
+          <li>Click any connector line to disconnect two nodes cleanly.</li>
+          <li>Pan by dragging the background, zoom with your mouse wheel, or use the bottom-left zoom controls (fit-to-view included).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Tips for Effective Mind Maps</h3>
+      <p style="font-size:8.5pt; color:#cfe0d4; line-height:1.52;">
+        Keep central node titles short (2–4 words) and let child branches hold concrete actions, milestones, or sub-themes. For example, create one map per pillar — Health, Career, Finance, Learning, or Travel — and review them once a quarter alongside your <strong>2027</strong> goals.
+      </p>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>MAPS — Interactive Mind Maps</span>
+      <span class="page-num">06</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 7: NOTES & ME ================= -->
+  <section class="page" id="notes-me">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>06 · Notes &amp; Me</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>06 · Knowledge &amp; Configuration</div>
+    <h2 class="section-title">NOTES &amp; ME</h2>
+
+    <div class="grid-2" style="margin-bottom:4mm;">
+      <div>
+        <div class="shot-frame" style="margin-bottom:3mm;">
+          <img src="assets/notes.png" alt="NOTES view" />
+          <div class="shot-caption">Figure 6 — NOTES quick capture, search, filters, and autosaving editor.</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">NOTES — Capture &amp; Organize</h3>
+          <ul class="feature-list">
+            <li><strong>Quick Note bar:</strong> Press Enter to save a thought immediately (<code class="mono">Shift+Enter</code> for multiple thoughts at once).</li>
+            <li><strong>Search &amp; Categories:</strong> Filter instantly across Intentions, Reading, Routines, Travel, Work, and Captured.</li>
+            <li><strong>Pin &amp; Archive:</strong> Keep vital notes pinned at the top and archive finished notes without deleting history.</li>
+            <li><strong>Autosave &amp; To Task:</strong> Every keystroke saves locally with live confirmation; press <strong>To Task</strong> to send any note straight to Today's Plan.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div>
+        <div class="shot-frame" style="margin-bottom:3mm;">
+          <img src="assets/me.png" alt="ME settings view" />
+          <div class="shot-caption">Figure 7 — ME profile, dynamic themes, personal targets, and backups.</div>
+        </div>
+        <div class="card">
+          <h3 class="card-title">ME — Profile &amp; Controls</h3>
+          <ul class="feature-list">
+            <li><strong>Profile:</strong> Personalize your display name, focus bio, Word of the Year, and active focus year.</li>
+            <li><strong>Daily Targets:</strong> Tune water glasses, serving size (ml), sleep target, move goal, and daily reading pages.</li>
+            <li><strong>Formats:</strong> Choose Monday or Sunday week start, 12-hour or 24-hour clock, and your preferred date format.</li>
+            <li><strong>Ambient Glow &amp; Tour:</strong> Toggle the radial emerald glow or click <strong>Replay Tutorial</strong> anytime.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">Data &amp; Backup Controls</h3>
+      <p style="font-size:8.4pt; color:#cfe0d4; line-height:1.5;">
+        Inside <strong>Me → Data &amp; Backup</strong> you can export a complete validated JSON snapshot of every habit, task, event, log, goal, mind map, and note; restore from any previous export; or wipe all data clean behind an explicit confirmation dialog. Nothing is ever overwritten silently.
+      </p>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>NOTES &amp; ME</span>
+      <span class="page-num">07</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 8: DYNAMIC THEMES ================= -->
+  <section class="page" id="themes">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>07 · Dynamic Visual Themes</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>07 · Living Atmosphere</div>
+    <h2 class="section-title">Dynamic Time &amp; Day Themes</h2>
+    <p class="lead">Not Another Planner breathes quietly with your local clock. Every transition is subtle and restrained — keeping contrast crisp and the forest-emerald identity unmistakably intact.</p>
+
+    <h3 class="card-title" style="margin-bottom:2.5mm;">Four Time-of-Day Atmospheres</h3>
+    <div class="grid-2" style="margin-bottom:5mm;">
+      <div class="card" style="background:linear-gradient(155deg, rgba(42,34,20,0.96), #120f08); border-color:rgba(245,196,104,0.38);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
+          <span style="font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; letter-spacing:0.06em; color:#faf5ea;">MORNING</span>
+          <span class="pill" style="background:rgba(245,184,65,0.18); color:#ffd98e; border-color:rgba(245,196,104,0.36);">05:00 – 11:59</span>
+        </div>
+        <div style="height:3.2mm; border-radius:999px; background:linear-gradient(90deg, #f8c04e, #c4762a, #482e12); margin-bottom:2.5mm;"></div>
+        <p style="font-size:8.3pt; color:#dfd4be;">Warm sunlit amber dawn over deep olive-espresso surfaces — gently energising for planning your morning.</p>
+      </div>
+
+      <div class="card" style="background:linear-gradient(155deg, rgba(16,42,32,0.96), #04110c); border-color:rgba(130,232,168,0.32);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
+          <span style="font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; letter-spacing:0.06em; color:#f0f7f1;">AFTERNOON</span>
+          <span class="pill">12:00 – 16:59</span>
+        </div>
+        <div style="height:3.2mm; border-radius:999px; background:linear-gradient(90deg, #58e28a, #269456, #0f3824); margin-bottom:2.5mm;"></div>
+        <p style="font-size:8.3pt; color:#c8ddd0;">Crisp signature forest emerald with clean, balanced contrast built for clear daytime focus.</p>
+      </div>
+
+      <div class="card" style="background:linear-gradient(155deg, rgba(36,25,48,0.96), #100b17); border-color:rgba(210,156,245,0.36);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
+          <span style="font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; letter-spacing:0.06em; color:#f5eff8;">EVENING</span>
+          <span class="pill" style="background:rgba(236,122,162,0.18); color:#f2b5cb; border-color:rgba(236,122,162,0.36);">17:00 – 20:59</span>
+        </div>
+        <div style="height:3.2mm; border-radius:999px; background:linear-gradient(90deg, #ec7aa2, #8848c2, #361c4e); margin-bottom:2.5mm;"></div>
+        <p style="font-size:8.3pt; color:#d8cce2;">Rich twilight plum with a dusty-rose sunset glow — ideal for wrapping up and checking in calmly.</p>
+      </div>
+
+      <div class="card" style="background:linear-gradient(155deg, rgba(15,24,44,0.98), #050811); border-color:rgba(112,164,248,0.34);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2mm;">
+          <span style="font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; letter-spacing:0.06em; color:#ebf1fb;">NIGHT</span>
+          <span class="pill" style="background:rgba(76,158,255,0.18); color:#a8d0ff; border-color:rgba(112,164,248,0.36);">21:00 – 04:59</span>
+        </div>
+        <div style="height:3.2mm; border-radius:999px; background:linear-gradient(90deg, #4c9eff, #3452ba, #12224e); margin-bottom:2.5mm;"></div>
+        <p style="font-size:8.3pt; color:#bfd0e8;">Calm midnight sapphire with cool starlight contrast designed for comfortable late-evening review.</p>
+      </div>
+    </div>
+
+    <h3 class="card-title" style="margin-bottom:2.5mm;">Seven Day-of-Week Accent Shifts</h3>
+    <div style="display:grid; grid-template-columns:repeat(7,1fr); gap:2.2mm; margin-bottom:5mm;">
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#8bf2bc; margin:0 auto 2mm; box-shadow:0 0 10px rgba(56,217,137,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">MON</div><div style="font-size:6.8pt; color:#9ab0a3;">Emerald</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#93e1ff; margin:0 auto 2mm; box-shadow:0 0 10px rgba(56,189,248,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">TUE</div><div style="font-size:6.8pt; color:#9ab0a3;">Cerulean</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#d4c4ff; margin:0 auto 2mm; box-shadow:0 0 10px rgba(167,139,250,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">WED</div><div style="font-size:6.8pt; color:#9ab0a3;">Amethyst</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#8df2e4; margin:0 auto 2mm; box-shadow:0 0 10px rgba(45,212,191,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">THU</div><div style="font-size:6.8pt; color:#9ab0a3;">Aqua Teal</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#ffd98e; margin:0 auto 2mm; box-shadow:0 0 10px rgba(245,184,65,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">FRI</div><div style="font-size:6.8pt; color:#9ab0a3;">Amber Gold</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#ffb2bf; margin:0 auto 2mm; box-shadow:0 0 10px rgba(251,113,133,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">SAT</div><div style="font-size:6.8pt; color:#9ab0a3;">Coral Rose</div></div>
+      <div class="card" style="padding:3.2mm 2mm; text-align:center;"><div style="width:7mm; height:7mm; border-radius:999px; background:#ccfadd; margin:0 auto 2mm; box-shadow:0 0 10px rgba(134,239,172,0.65);"></div><div style="font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:10.5pt;">SUN</div><div style="font-size:6.8pt; color:#9ab0a3;">Sage Pearl</div></div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">How Automatic Mode Works</h3>
+      <p style="font-size:8.6pt; color:#cfe0d4; line-height:1.55;">
+        By default, <strong>Automatic</strong> blends your current time-of-day palette with today's day-of-week accent — meaning Monday morning and Friday evening each carry a subtly distinct atmosphere. The engine checks your local clock every 30 seconds and whenever you refocus or reopen the window, applying smooth CSS variable transitions without interfering with charts, icons, or calendar category colors. Prefer one steady look? Switch to <strong>Permanent Original</strong> anytime in <strong>Me → Dynamic Theme</strong>.
+      </p>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>Dynamic Time &amp; Day Themes</span>
+      <span class="page-num">08</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 9: PRACTICAL WORKFLOWS ================= -->
+  <section class="page" id="workflows">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>08 · Practical Workflows</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>08 · Putting It Together</div>
+    <h2 class="section-title">Make the Most of Your Day</h2>
+    <p class="lead">There is no rigid rulebook here. Use whichever pieces help you stay grounded — even two minutes a morning is enough to build momentum.</p>
+
+    <div style="display:flex; flex-direction:column; gap:3.4mm; margin-bottom:5mm;">
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">01</div>
+        <div>
+          <h3 class="card-title">Start the Morning in TODAY</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">Log last night's sleep, glance at your schedule in <strong>Today's Plan</strong>, and choose your <strong>Top 3</strong> priorities before opening messages or social feeds.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">02</div>
+        <div>
+          <h3 class="card-title">Capture Freely, Sort Once</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">Whenever a task or idea interrupts deep work, drop it on its own line in <strong>Clear Your Head</strong> (or <strong>Quick Note</strong>). Hit <strong>Sort it →</strong> whenever you are ready to turn messy lines into clean events, tasks, or notes.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">03</div>
+        <div>
+          <h3 class="card-title">Protect Important Time in WEEK</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">Block deep work, workouts, and rest directly on the 7-day grid. Plans shift? Drag blocks effortlessly and rely on the instant Undo toast if you change your mind.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">04</div>
+        <div>
+          <h3 class="card-title">Build Consistency Through Daily Repetition</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">Start with just two or three small habits. Checking off a glass of water, a short walk, and one line in your journal quietly compounds across your 7-day strip and annual heatmap.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">05</div>
+        <div>
+          <h3 class="card-title">Review the Big Picture in 2027</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">Once a month, re-score your <strong>Life Wheel</strong> and glance at your lowest-rated area. Turn one small improvement into a milestone on an annual goal — and watch your year reflect it.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; gap:4.5mm; align-items:flex-start;">
+        <div style="font-family:'Barlow Condensed',sans-serif; font-size:20pt; font-weight:800; color:#91f0a9; line-height:1; width:9mm;">06</div>
+        <div>
+          <h3 class="card-title">Untangle Big Ideas in MAPS</h3>
+          <p style="font-size:8.6pt; color:#cfe0d4;">When planning a move, fitness split, business launch, or long trip, open <strong>Maps</strong> to spread every branch visually before turning next steps into weekly blocks.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>Make the Most of Your Day</span>
+      <span class="page-num">09</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 10: DATA, PRIVACY & TROUBLESHOOTING ================= -->
+  <section class="page" id="data">
+    <div class="run-header">
+      <div class="run-header-brand"><img src="assets/app-icon.png" alt="" />NOT ANOTHER PLANNER</div>
+      <span>09 · Data &amp; Troubleshooting</span>
+    </div>
+
+    <div class="eyebrow"><span class="eyebrow-dot"></span>09 · Local-First Storage</div>
+    <h2 class="section-title">Data, Privacy &amp; Backups</h2>
+    <p class="lead" style="margin-bottom:3.5mm;">Not Another Planner keeps all records exclusively on your computer. No accounts, telemetry, remote servers, or API keys are used or required.</p>
+
+    <div class="grid-2" style="margin-bottom:4.5mm;">
+      <div class="card">
+        <h3 class="card-title">Where Your Data Lives</h3>
+        <p style="font-size:8.2pt; color:#cfe0d4; margin-bottom:2mm;">On Windows 10/11, the installed Tauri desktop application stores your IndexedDB database inside WebView2's persistent user profile directory:</p>
+        <code class="mono" style="display:block; padding:2mm; word-break:break-all; margin-bottom:2mm;">%LOCALAPPDATA%\com.notanotherplanner.desktop\EBWebView</code>
+        <p style="font-size:8pt; color:#9bafa3;">Because this folder sits outside the application install directory, your data survives closing the app, restarting Windows, and installing newer versions.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title">Exporting &amp; Restoring Backups</h3>
+        <ul class="feature-list">
+          <li><strong>Export:</strong> Go to <strong>Me → Data &amp; Backup → Export JSON Backup</strong> to save a full dated snapshot.</li>
+          <li><strong>Restore / Move PC:</strong> Open <strong>Import JSON Backup</strong> on any installation and select your <code class="mono">.json</code> file. Backups are schema-validated before writing.</li>
+          <li><strong>Tip:</strong> Keep periodic backups in your preferred folder or encrypted drive alongside important personal documents.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="card-title" style="margin-bottom:2mm;">Troubleshooting</h3>
+    <div class="card" style="padding:2mm 3mm; margin-bottom:4mm;">
+      <table class="clean">
+        <thead>
+          <tr>
+            <th style="width:32%;">Issue</th>
+            <th>Recommended Step</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>App does not launch</strong></td>
+            <td>Confirm Microsoft Edge WebView2 Runtime is installed (included on Windows 11 and fetched silently by the installer on Windows 10). Try reinstalling <code class="mono">Not Another Planner_1.0.0_x64-setup.exe</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>Data does not appear</strong></td>
+            <td>Ensure you launched the installed desktop app rather than an older browser tab — desktop WebView2 and web browsers maintain separate local IndexedDB stores. Export from the old location and import into <strong>Me → Data &amp; Backup</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Theme does not change</strong></td>
+            <td>Open <strong>Me → Dynamic Theme</strong> and confirm <strong>Automatic</strong> is selected. Theme updates run every 30 seconds and whenever the window regains focus based on your local system time.</td>
+          </tr>
+          <tr>
+            <td><strong>Calendar events not visible</strong></td>
+            <td>Check whether events fall outside the default 7am–9pm view and click <strong>Earlier hours</strong> or <strong>Later hours</strong> below the grid. Confirm you are viewing the expected week.</td>
+          </tr>
+          <tr>
+            <td><strong>Backup import fails</strong></td>
+            <td>Make sure you select an unmodified JSON file exported by <strong>Not Another Planner</strong>. Corrupted or unrelated JSON files are rejected safely without overwriting existing data.</td>
+          </tr>
+          <tr>
+            <td><strong>After updating the app</strong></td>
+            <td>Your existing data in <code class="mono">%LOCALAPPDATA%\com.notanotherplanner.desktop</code> is preserved automatically. If upgrading from an older development build, one-time cleanup only removes original demo IDs while preserving user-created records.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="padding:3.5mm 4.5mm;">
+      <div style="font-size:8pt; color:var(--text-secondary); line-height:1.45;">
+        <strong style="color:var(--text-main);">Honest Note on Local Privacy:</strong> Your data never leaves your machine through this application. File-level protection depends on your Windows user account permissions and disk encryption (such as BitLocker). Always keep an exported JSON backup before wiping data or resetting Windows.
+      </div>
+    </div>
+
+    <div class="run-footer">
+      <a href="#toc">↑ Table of Contents</a>
+      <span>Data, Privacy &amp; Troubleshooting</span>
+      <span class="page-num">10</span>
+    </div>
+  </section>
+
+  <!-- ================= PAGE 11: CLOSING PAGE ================= -->
+  <section class="page" style="justify-content:center; align-items:center; text-align:center; background: radial-gradient(540px 440px at 50% 48%, rgba(82, 218, 130, 0.24) 0%, rgba(22, 86, 50, 0.14) 46%, transparent 74%), linear-gradient(175deg, #061b13 0%, #030e0a 65%, #020806 100%);">
+    <img src="assets/app-icon.png" alt="Not Another Planner" style="width:20mm; height:20mm; border-radius:4.5mm; margin-bottom:10mm; box-shadow:0 0 38px rgba(85,217,138,0.5);" />
+
+    <div style="font-family:'Barlow Condensed',sans-serif; font-size:28pt; font-weight:700; line-height:1.22; letter-spacing:0.03em; color:#f2faf3; margin-bottom:10mm;">
+      Your time is yours.<br/><br/>
+      Your thoughts are yours.<br/><br/>
+      Your goals are yours.
+    </div>
+
+    <div style="width:24mm; height:1px; background:linear-gradient(90deg, transparent, #91f0a9, transparent); margin-bottom:9mm;"></div>
+
+    <p style="font-size:13pt; font-weight:500; color:#b7e6c4; letter-spacing:0.02em; margin-bottom:14mm;">
+      Make space for what matters.
+    </p>
+
+    <div style="font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; letter-spacing:0.18em; text-transform:uppercase; color:#f5faf5;">
+      NOT ANOTHER PLANNER
+    </div>
+    <div style="margin-top:2.5mm; font-size:8pt; color:#779484; letter-spacing:0.1em;">
+      Version 1.0.0 · Official User Manual &amp; Welcome Edition
+    </div>
+  </section>
+
+</body>
+</html>
