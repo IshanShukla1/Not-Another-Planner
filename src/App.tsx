@@ -8,7 +8,7 @@ import {
   resolveAppearance,
   type TimePeriod,
 } from './lib/themeEngine';
-import type { AppearanceConfig, NavTab } from './types/models';
+import type { AppearanceConfig, BuiltInSectionId, InsightsSubTab, NavTab } from './types/models';
 import { TopNav } from './components/layout/TopNav';
 import { ToastProvider } from './components/ui/ToastProvider';
 import { OnboardingTour } from './components/onboarding/OnboardingTour';
@@ -16,7 +16,7 @@ import { TodayView } from './features/today/TodayView';
 import { WeekView } from './features/week/WeekView';
 import { YearView } from './features/year/YearView';
 import { MapsView } from './features/maps/MapsView';
-import { NotesView } from './features/notes/NotesView';
+import { InsightsView, type InsightsRouteIntent } from './features/insights/InsightsView';
 import { MeView } from './features/me/MeView';
 
 function PlannerShell() {
@@ -25,9 +25,17 @@ function PlannerShell() {
   const [draftAppearance, setDraftAppearance] = useState<AppearanceConfig | null>(null);
   const [previewPeriod, setPreviewPeriod] = useState<TimePeriod | null>(null);
   const lastThemeSigRef = useRef('');
+  const [insightsIntent, setInsightsIntent] = useState<InsightsRouteIntent | null>(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'notes') return { subTab: 'notes', nonce: 1 };
+    return null;
+  });
   const [activeTab, setActiveTab] = useState<NavTab>(() => {
-    const hash = window.location.hash.replace('#', '') as NavTab;
-    return ['today', 'week', 'year', 'maps', 'notes', 'me'].includes(hash) ? hash : 'today';
+    const hash = window.location.hash.replace('#', '');
+    if (hash === 'notes') return 'insights';
+    return ['today', 'week', 'year', 'maps', 'insights', 'me'].includes(hash)
+      ? (hash as NavTab)
+      : 'today';
   });
 
   useEffect(() => {
@@ -46,9 +54,14 @@ function PlannerShell() {
 
   useEffect(() => {
     const onHash = () => {
-      const h = window.location.hash.replace('#', '') as NavTab;
-      if (['today', 'week', 'year', 'maps', 'notes', 'me'].includes(h)) {
-        setActiveTab(h);
+      const h = window.location.hash.replace('#', '');
+      if (h === 'notes') {
+        setActiveTab('insights');
+        setInsightsIntent({ subTab: 'notes', nonce: Date.now() });
+        return;
+      }
+      if (['today', 'week', 'year', 'maps', 'insights', 'me'].includes(h)) {
+        setActiveTab(h as NavTab);
       }
     };
     window.addEventListener('hashchange', onHash);
@@ -96,6 +109,11 @@ function PlannerShell() {
 
   const replayTour = useCallback(() => {
     setTourOpen(true);
+  }, []);
+
+  const openInsights = useCallback((subTab?: InsightsSubTab, builtInId?: BuiltInSectionId) => {
+    setInsightsIntent({ subTab, builtInId, nonce: Date.now() });
+    setActiveTab('insights');
   }, []);
 
   const applyDraftAppearance = useCallback(
@@ -149,11 +167,19 @@ function PlannerShell() {
         />
 
         <main className="mx-auto w-full max-w-[1600px] flex-1 px-3 sm:px-5 pb-6 pt-1">
-          {activeTab === 'today' && <TodayView settings={settings} onNavigate={setActiveTab} />}
+          {activeTab === 'today' && (
+            <TodayView
+              settings={settings}
+              onNavigate={setActiveTab}
+              onOpenInsights={openInsights}
+            />
+          )}
           {activeTab === 'week' && <WeekView settings={settings} />}
           {activeTab === 'year' && <YearView settings={settings} />}
           {activeTab === 'maps' && <MapsView />}
-          {activeTab === 'notes' && <NotesView />}
+          {activeTab === 'insights' && (
+            <InsightsView settings={settings} routeIntent={insightsIntent} />
+          )}
           {activeTab === 'me' && (
             <MeView
               settings={settings}

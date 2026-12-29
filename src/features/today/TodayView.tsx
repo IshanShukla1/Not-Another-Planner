@@ -7,7 +7,7 @@ import {
   isRecurringTaskOnDate,
 } from '../../lib/analytics';
 import { getTodayKey, getWeekDates } from '../../lib/dates';
-import type { AppSettings, NavTab } from '../../types/models';
+import type { AppSettings, BuiltInSectionId, InsightsSubTab, NavTab } from '../../types/models';
 import { HeroDateCard } from './HeroDateCard';
 import { ClearYourHeadCard } from './ClearYourHeadCard';
 import { TopThreeCard } from './TopThreeCard';
@@ -26,9 +26,10 @@ import { WordOfYearCard } from './WordOfYearCard';
 interface TodayViewProps {
   settings: AppSettings;
   onNavigate: (tab: NavTab) => void;
+  onOpenInsights?: (subTab?: InsightsSubTab, builtInId?: BuiltInSectionId) => void;
 }
 
-export function TodayView({ settings, onNavigate }: TodayViewProps) {
+export function TodayView({ settings, onNavigate, onOpenInsights }: TodayViewProps) {
   const todayKey = getTodayKey();
   const weekKeys = getWeekDates(todayKey, settings.weekStart);
 
@@ -188,6 +189,7 @@ export function TodayView({ settings, onNavigate }: TodayViewProps) {
               glasses={todayWater?.glasses ?? 0}
               target={settings.waterTarget}
               servingMl={settings.waterServingMl}
+              onOpenHistory={onOpenInsights ? () => onOpenInsights('sections', 'fitness') : undefined}
             />
             <SleepCard
               dateKey={todayKey}
@@ -195,6 +197,7 @@ export function TodayView({ settings, onNavigate }: TodayViewProps) {
               target={settings.sleepTarget}
               avg7={sleepStats.avg}
               days={sleepStats.days}
+              onOpenHistory={onOpenInsights ? () => onOpenInsights('sections', 'fitness') : undefined}
             />
             <MoveCard
               dateKey={todayKey}
@@ -202,6 +205,7 @@ export function TodayView({ settings, onNavigate }: TodayViewProps) {
               target={settings.moveTargetMinutes}
               weeklySessions={weeklyExerciseSessions}
               weeklySessionTarget={settings.exerciseWeeklyTarget ?? 4}
+              onOpenHistory={onOpenInsights ? () => onOpenInsights('sections', 'fitness') : undefined}
             />
           </div>
 
@@ -222,6 +226,7 @@ export function TodayView({ settings, onNavigate }: TodayViewProps) {
                 pagesThisWeek={pagesThisWeek}
                 target={settings.readingTargetPages}
                 bookTitle={settings.currentBookTitle}
+                onOpenLibrary={onOpenInsights ? () => onOpenInsights('sections', 'reading') : undefined}
               />
             </div>
             <div className="sm:col-span-3">
@@ -229,6 +234,7 @@ export function TodayView({ settings, onNavigate }: TodayViewProps) {
                 dateKey={todayKey}
                 mood={todayCheckIn?.mood ?? null}
                 energy={todayCheckIn?.energy ?? null}
+                onOpenHistory={onOpenInsights ? () => onOpenInsights('sections', 'fitness') : undefined}
               />
             </div>
           </div>

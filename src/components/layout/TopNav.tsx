@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
 import {
+  BarChart3,
   Calendar,
   Compass,
-  FileText,
   GitFork,
   Sparkles,
   Sun,
@@ -41,7 +41,7 @@ export function TopNav({
     { id: 'week', label: 'Week', icon: Calendar },
     { id: 'year', label: String(activeYear), icon: Compass },
     { id: 'maps', label: 'Maps', icon: GitFork },
-    { id: 'notes', label: 'Notes', icon: FileText },
+    { id: 'insights', label: 'Insights', icon: BarChart3 },
     { id: 'me', label: 'Me', icon: User },
   ];
 

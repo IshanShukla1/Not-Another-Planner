@@ -18,7 +18,11 @@ import { ReadingRoom } from './ReadingRoom';
 
 const NOTE_CATEGORIES = ['All', 'Intentions', 'Reading', 'Routines', 'Travel', 'Work', 'Captured'];
 
-export function NotesView() {
+interface NotesViewProps {
+  embeddedInInsights?: boolean;
+}
+
+export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
   const [mode, setMode] = useState<'notes' | 'reading'>('notes');
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
@@ -123,7 +127,8 @@ export function NotesView() {
 
   return (
     <div className="space-y-3">
-      {/* Mode switcher: Notes | Reading Room */}
+      {/* Mode switcher: Notes | Reading Room (hidden when embedded in INSIGHTS) */}
+      {!embeddedInInsights && (
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex rounded-full border border-white/12 bg-black/30 p-0.5 text-xs">
           <button
@@ -146,6 +151,7 @@ export function NotesView() {
           </button>
         </div>
       </div>
+      )}
 
       {mode === 'reading' ? (
         <ReadingRoom />
@@ -263,9 +269,12 @@ export function NotesView() {
                       <p className="mt-1 text-[11px] text-[var(--nap-text-secondary)] line-clamp-2">
                         {n.content || 'Empty note...'}
                       </p>
-                      <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--nap-text-muted)]">
-                        <span>{n.category}</span>
-                        <span>{n.updatedAt.slice(0, 10)}</span>
+                      <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-[var(--nap-text-muted)]">
+                        <span className="truncate">
+                          {n.category}
+                          {n.sectionId ? ` · ${n.sectionId}` : ''}
+                        </span>
+                        <span className="shrink-0">{n.updatedAt.slice(0, 10)}</span>
                       </div>
                     </button>
                   </li>
@@ -343,13 +352,13 @@ export function NotesView() {
                 value={selectedNote.title}
                 onChange={(e) => void updateNote(selectedNote.id, { title: e.target.value })}
                 placeholder="Note title..."
-                className="mt-4 bg-transparent font-display text-3xl font-bold text-[var(--nap-text-main)] placeholder:text-[#556E61] focus:outline-none"
+                className="mt-4 bg-transparent font-display text-3xl font-bold text-[var(--nap-text-main)] placeholder:text-[var(--nap-text-muted)] focus:outline-none"
               />
               <textarea
                 value={selectedNote.content}
                 onChange={(e) => void updateNote(selectedNote.id, { content: e.target.value })}
                 placeholder="Write freely — autosaved to local IndexedDB..."
-                className="mt-3 flex-1 min-h-[320px] resize-none bg-transparent text-sm leading-relaxed text-[var(--nap-text-main)] placeholder:text-[#556E61] focus:outline-none"
+                className="mt-3 flex-1 min-h-[320px] resize-none bg-transparent text-sm leading-relaxed text-[var(--nap-text-main)] placeholder:text-[var(--nap-text-muted)] focus:outline-none"
               />
             </>
           ) : (

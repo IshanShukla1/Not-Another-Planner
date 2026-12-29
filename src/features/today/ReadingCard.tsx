@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { db } from '../../db/database';
 
 interface ReadingCardProps {
@@ -8,6 +8,7 @@ interface ReadingCardProps {
   pagesThisWeek: number;
   target: number;
   bookTitle: string;
+  onOpenLibrary?: () => void;
 }
 
 export function ReadingCard({
@@ -16,6 +17,7 @@ export function ReadingCard({
   pagesThisWeek,
   target,
   bookTitle,
+  onOpenLibrary,
 }: ReadingCardProps) {
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState(bookTitle);
@@ -61,7 +63,20 @@ export function ReadingCard({
             </span>
             Reading
           </div>
-          <span className="text-[11px] text-[var(--nap-text-muted)]">today</span>
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] text-[var(--nap-text-muted)]">today</span>
+            {onOpenLibrary && (
+              <button
+                type="button"
+                onClick={onOpenLibrary}
+                title="Open Reading Room in Insights"
+                aria-label="Open Reading Room in Insights"
+                className="rounded-md p-0.5 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-colors"
+              >
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="mt-2">
@@ -87,7 +102,7 @@ export function ReadingCard({
                 setTitleDraft(bookTitle);
                 setEditingTitle(true);
               }}
-              className="text-xs font-medium text-[#D6E8DA] hover:text-[var(--nap-accent-bright)] truncate max-w-full cursor-pointer"
+              className="text-xs font-medium text-[var(--nap-text-main)] hover:text-[var(--nap-accent-bright)] truncate max-w-full cursor-pointer"
               title="Click to set your current book"
             >
               {bookTitle || 'Add current book'}
@@ -111,10 +126,9 @@ export function ReadingCard({
             }}
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-[#7F9B8C] tabular-nums">
+        <p className="mt-1.5 text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
           {remaining > 0 ? `${remaining} to go` : 'Goal hit'} · {pagesThisWeek} this week
         </p>
-        <p className="mt-0.5 text-[10px] text-[var(--nap-text-muted)]">Target: 15–20 min/day</p>
       </div>
 
       <div className="grid grid-cols-4 gap-1.5">

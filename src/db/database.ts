@@ -1,12 +1,15 @@
 import Dexie, { type Table } from 'dexie';
 import type {
+  ActivityLog,
   AnnualGoal,
   AppSettings,
   CalendarEvent,
   CheckInLog,
+  CustomSection,
   DailyLineLog,
   Habit,
   HabitCompletion,
+  InsightItem,
   LifeWheelScore,
   MindMap,
   MindMapEdge,
@@ -16,6 +19,7 @@ import type {
   QuickCaptureDraft,
   ReadingItem,
   ReadingLog,
+  SectionPref,
   SleepLog,
   StreakLog,
   StreakTracker,
@@ -45,6 +49,10 @@ export class PlannerDatabase extends Dexie {
   notes!: Table<NoteItem, string>;
   readingItems!: Table<ReadingItem, string>;
   quickCaptureDraft!: Table<QuickCaptureDraft, 'default'>;
+  insightItems!: Table<InsightItem, string>;
+  activityLogs!: Table<ActivityLog, string>;
+  customSections!: Table<CustomSection, string>;
+  sectionPrefs!: Table<SectionPref, string>;
 
   constructor() {
     super('not_another_planner_db');
@@ -92,6 +100,34 @@ export class PlannerDatabase extends Dexie {
       notes: 'id, category, pinned, archived, updatedAt',
       readingItems: 'id, collection, status, updatedAt',
       quickCaptureDraft: 'id',
+    });
+    // v3 (v1.2.0 Project INSIGHTS): strictly additive migration — preserves every existing record
+    this.version(3).stores({
+      settings: 'id',
+      habits: 'id, archived, sortOrder',
+      habitCompletions: 'id, habitId, date, [habitId+date]',
+      streakTrackers: 'id, archived, sortOrder',
+      streakLogs: 'id, trackerId, date, [trackerId+date]',
+      tasks: 'id, bucket, date, completed, sortOrder',
+      calendarEvents: 'id, date, category',
+      waterLogs: 'date',
+      sleepLogs: 'date',
+      moveLogs: 'date',
+      readingLogs: 'date',
+      checkIns: 'date',
+      dailyLines: 'date',
+      annualGoals: 'id, year, category, completed, featured',
+      lifeWheelScores: 'id, year, key, sortOrder',
+      mindMaps: 'id, isHub, parentMapId',
+      mindMapNodes: 'id, mapId, kind, targetMapId',
+      mindMapEdges: 'id, mapId, source, target',
+      notes: 'id, category, sectionId, pinned, archived, updatedAt',
+      readingItems: 'id, collection, status, updatedAt',
+      quickCaptureDraft: 'id',
+      insightItems: 'id, sectionId, kind, status, updatedAt',
+      activityLogs: 'id, sectionId, itemId, trackerId, date, kind, createdAt',
+      customSections: 'id, enabled, archived, sortOrder, updatedAt',
+      sectionPrefs: 'id',
     });
   }
 }

@@ -243,6 +243,10 @@ export async function clearAllUserData(): Promise<void> {
       db.mindMapEdges,
       db.notes,
       db.readingItems,
+      db.insightItems,
+      db.activityLogs,
+      db.customSections,
+      db.sectionPrefs,
       db.quickCaptureDraft,
     ],
     async () => {
@@ -266,6 +270,10 @@ export async function clearAllUserData(): Promise<void> {
         db.mindMapEdges.clear(),
         db.notes.clear(),
         db.readingItems.clear(),
+        db.insightItems.clear(),
+        db.activityLogs.clear(),
+        db.customSections.clear(),
+        db.sectionPrefs.clear(),
         db.quickCaptureDraft.clear(),
       ]);
 

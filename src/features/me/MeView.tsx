@@ -107,7 +107,7 @@ export function MeView({
                 {displayName}
               </h1>
               <span className="rounded-full border border-white/20 bg-black/25 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/85">
-                v1.1.0
+                v1.2.0
               </span>
             </div>
             <p className="text-xs text-white/80 mt-0.5">
@@ -359,7 +359,7 @@ export function MeView({
       <section className="nap-card p-5">
         <h2 className="nap-card-label mb-3">Data & Backup</h2>
         <p className="text-xs text-[var(--nap-text-secondary)] mb-2">
-          All habits, streaks, calendar events, goals, life-wheel scores, mind maps, and notes are stored locally on your computer — no account, cloud sync, or API key required.
+          All habits, streaks, calendar events, goals, life-wheel scores, mind maps, notes, and Insights modules are stored locally on your computer — no account, cloud sync, or API key required.
         </p>
         <p className="text-[11px] text-[var(--nap-text-muted)] font-mono mb-4">
           {isTauri

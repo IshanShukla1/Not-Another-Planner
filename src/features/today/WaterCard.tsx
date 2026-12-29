@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Droplet, Minus, Plus } from 'lucide-react';
+import { ArrowUpRight, Droplet, Minus, Plus } from 'lucide-react';
 import { db } from '../../db/database';
 
 interface WaterCardProps {
@@ -7,9 +7,10 @@ interface WaterCardProps {
   glasses: number;
   target: number; // 0 = not configured yet
   servingMl: number;
+  onOpenHistory?: () => void;
 }
 
-export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProps) {
+export function WaterCard({ dateKey, glasses, target, servingMl, onOpenHistory }: WaterCardProps) {
   const [editingTarget, setEditingTarget] = useState(false);
   const [targetDraft, setTargetDraft] = useState(target > 0 ? String(target) : '');
   const hasTarget = target > 0;
@@ -47,9 +48,22 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
           </span>
           Water
         </div>
-        <span className="text-[10px] text-[#789486] tabular-nums">
-          {glasses * servingMl}ml
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-[var(--nap-text-muted)] tabular-nums">
+            {glasses * servingMl}ml
+          </span>
+          {onOpenHistory && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              title="View water trends in Insights"
+              aria-label="View water trends in Insights"
+              className="rounded-md p-0.5 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-colors"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mt-2 flex items-center gap-3.5 flex-1">
@@ -162,7 +176,7 @@ export function WaterCard({ dateKey, glasses, target, servingMl }: WaterCardProp
                   className={`h-3.5 w-2.5 rounded-full transition-all cursor-pointer ${
                     filled
                       ? 'bg-[var(--nap-accent-soft)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.9)]'
-                      : 'bg-[#40584B]/65 hover:bg-[#5E826E]'
+                      : 'bg-white/18 hover:bg-[var(--nap-accent)]/45'
                   }`}
                 />
               );

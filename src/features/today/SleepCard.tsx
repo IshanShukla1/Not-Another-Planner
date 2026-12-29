@@ -1,4 +1,4 @@
-import { Minus, Moon, Plus } from 'lucide-react';
+import { ArrowUpRight, Minus, Moon, Plus } from 'lucide-react';
 import { db } from '../../db/database';
 import { getDayLetter } from '../../lib/dates';
 
@@ -8,9 +8,10 @@ interface SleepCardProps {
   target: number;
   avg7: number;
   days: Array<{ date: string; hours: number }>;
+  onOpenHistory?: () => void;
 }
 
-export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCardProps) {
+export function SleepCard({ dateKey, todayHours, target, avg7, days, onOpenHistory }: SleepCardProps) {
   const maxBarHours = Math.max(9.5, target + 1.5, ...days.map((d) => d.hours));
 
   const updateSleep = async (dk: string, nextHours: number) => {
@@ -37,9 +38,22 @@ export function SleepCard({ dateKey, todayHours, target, avg7, days }: SleepCard
           </span>
           Sleep
         </div>
-        <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
-          7 night avg {avg7 > 0 ? `${avg7}h` : '—'}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
+            7 night avg {avg7 > 0 ? `${avg7}h` : '—'}
+          </span>
+          {onOpenHistory && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              title="View sleep history in Insights"
+              aria-label="View sleep history in Insights"
+              className="rounded-md p-0.5 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-colors"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mt-1.5 flex items-center justify-between gap-2">

@@ -1,4 +1,4 @@
-import { Activity } from 'lucide-react';
+import { Activity, ArrowUpRight } from 'lucide-react';
 import { db } from '../../db/database';
 
 interface MoveCardProps {
@@ -7,9 +7,10 @@ interface MoveCardProps {
   target: number;
   weeklySessions?: number;
   weeklySessionTarget?: number;
+  onOpenHistory?: () => void;
 }
 
-export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessionTarget }: MoveCardProps) {
+export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessionTarget, onOpenHistory }: MoveCardProps) {
   const safeTarget = Math.max(5, target);
   const pct = Math.min(1, minutes / safeTarget);
   const radius = 29;
@@ -35,9 +36,22 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
           </span>
           Exercise
         </div>
-        <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
-          {weeklySessionTarget ? `${weeklySessions ?? 0}/${weeklySessionTarget} wk` : `goal ${safeTarget} min`}
-        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="text-[11px] text-[var(--nap-text-secondary)] tabular-nums">
+            {weeklySessionTarget ? `${weeklySessions ?? 0}/${weeklySessionTarget} wk` : `goal ${safeTarget} min`}
+          </span>
+          {onOpenHistory && (
+            <button
+              type="button"
+              onClick={onOpenHistory}
+              title="View exercise trends in Insights"
+              aria-label="View exercise trends in Insights"
+              className="rounded-md p-0.5 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-colors"
+            >
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="mt-2 flex items-center gap-3 flex-1">
@@ -88,7 +102,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
           <button
             type="button"
             onClick={() => void adjust(5)}
-            className="w-full rounded-full border border-white/15 bg-white/[0.06] py-1 text-xs font-semibold text-[#E5F3E9] hover:border-[var(--nap-accent)]/40 hover:bg-[var(--nap-accent)]/10 cursor-pointer transition-colors"
+            className="w-full rounded-full border border-white/15 bg-white/[0.06] py-1 text-xs font-semibold text-[var(--nap-text-main)] hover:border-[var(--nap-accent)]/40 hover:bg-[var(--nap-accent)]/10 cursor-pointer transition-colors"
           >
             + 5
           </button>

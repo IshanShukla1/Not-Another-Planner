@@ -318,3 +318,23 @@ textarea:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Mobile-readiness foundations (v2.0.0 Android / touch transition) */
+@media (max-width: 639px) {
+  .nap-card {
+    border-radius: 14px;
+  }
+
+  .nap-header {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+
+  main {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  /* Comfortable touch targets on narrow screens */
+  button:not([aria-label^="Set water"]):not([aria-label^="Set "]):not([aria-label^="Go to step"]) {
+    min-height: 32px;
+  }
+}

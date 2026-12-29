@@ -1,10 +1,11 @@
-import { Activity } from 'lucide-react';
+import { Activity, ArrowUpRight } from 'lucide-react';
 import { db } from '../../db/database';
 
 interface CheckInCardProps {
   dateKey: string;
   mood: number | null;
   energy: number | null;
+  onOpenHistory?: () => void;
 }
 
 const MOODS = [
@@ -45,7 +46,7 @@ function SignalBars({ level, active }: { level: number; active: boolean }) {
   );
 }
 
-export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
+export function CheckInCard({ dateKey, mood, energy, onOpenHistory }: CheckInCardProps) {
   const save = async (nextMood: number | null, nextEnergy: number | null) => {
     await db.checkIns.put({
       date: dateKey,
@@ -57,11 +58,24 @@ export function CheckInCard({ dateKey, mood, energy }: CheckInCardProps) {
 
   return (
     <section className="nap-card flex flex-col justify-between p-4 min-h-[186px]">
-      <div className="nap-card-label mb-2">
-        <span className="nap-icon-badge">
-          <Activity className="h-3 w-3 stroke-[2.5]" />
-        </span>
-        Check-In
+      <div className="flex items-center justify-between gap-2 mb-2">
+        <div className="nap-card-label">
+          <span className="nap-icon-badge">
+            <Activity className="h-3 w-3 stroke-[2.5]" />
+          </span>
+          Check-In
+        </div>
+        {onOpenHistory && (
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            title="View mood & energy history in Insights"
+            aria-label="View mood & energy history in Insights"
+            className="rounded-md p-0.5 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-colors"
+          >
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
 
       <div className="space-y-3 flex-1 flex flex-col justify-center">

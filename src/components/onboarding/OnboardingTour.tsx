@@ -56,8 +56,8 @@ const TOUR_STEPS: TourStep[] = [
     id: 'maps',
     targetSelector: '[data-tour="nav-maps"]',
     tab: 'maps',
-    title: 'Connect Your Ideas',
-    body: 'Use Maps to build visual mind maps and Notes to capture thoughts, organize ideas, and convert them straight into tasks.',
+    title: 'Connect Ideas & Insights',
+    body: 'Use Maps for visual thinking and Insights for your Reading Room, Academics, Work, Fitness history, Notes, and custom sections.',
     icon: GitFork,
   },
   {

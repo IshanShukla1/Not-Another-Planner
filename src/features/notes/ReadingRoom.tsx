@@ -195,7 +195,7 @@ export function ReadingRoom() {
           ))}
         </div>
         <span className="text-[11px] text-[var(--nap-text-muted)]">
-          Daily target: 15–20 min minimum (overlaps with intellectual exploration)
+          Manage your queue, active reads, completed works, and notes in one place.
         </span>
       </div>
 
@@ -233,7 +233,7 @@ export function ReadingRoom() {
               </div>
 
               {item.topic && (
-                <span className="self-start rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] text-[#B8CCC0]">
+                <span className="self-start rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] text-[var(--nap-text-secondary)]">
                   {item.topic}
                 </span>
               )}

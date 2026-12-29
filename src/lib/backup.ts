@@ -26,6 +26,10 @@ const backupSchema = z.object({
     mindMapEdges: z.array(z.record(z.string(), z.unknown())).default([]),
     notes: z.array(z.record(z.string(), z.unknown())).default([]),
     readingItems: z.array(z.record(z.string(), z.unknown())).default([]),
+    insightItems: z.array(z.record(z.string(), z.unknown())).default([]),
+    activityLogs: z.array(z.record(z.string(), z.unknown())).default([]),
+    customSections: z.array(z.record(z.string(), z.unknown())).default([]),
+    sectionPrefs: z.array(z.record(z.string(), z.unknown())).default([]),
     quickCaptureDraft: z.array(z.record(z.string(), z.unknown())).optional(),
   }),
 });
@@ -58,6 +62,10 @@ export async function exportDatabaseToJson(): Promise<string> {
       mindMapEdges: await db.mindMapEdges.toArray(),
       notes: await db.notes.toArray(),
       readingItems: await db.readingItems.toArray(),
+      insightItems: await db.insightItems.toArray(),
+      activityLogs: await db.activityLogs.toArray(),
+      customSections: await db.customSections.toArray(),
+      sectionPrefs: await db.sectionPrefs.toArray(),
       quickCaptureDraft: await db.quickCaptureDraft.toArray(),
     },
   };
@@ -102,6 +110,10 @@ export async function importDatabaseFromJson(rawJson: string): Promise<{ counts:
       db.mindMapEdges,
       db.notes,
       db.readingItems,
+      db.insightItems,
+      db.activityLogs,
+      db.customSections,
+      db.sectionPrefs,
       db.quickCaptureDraft,
     ],
     async () => {
@@ -125,6 +137,10 @@ export async function importDatabaseFromJson(rawJson: string): Promise<{ counts:
         db.mindMapEdges.clear(),
         db.notes.clear(),
         db.readingItems.clear(),
+        db.insightItems.clear(),
+        db.activityLogs.clear(),
+        db.customSections.clear(),
+        db.sectionPrefs.clear(),
       ]);
 
       if (d.settings?.length) await db.settings.bulkPut(d.settings as never[]);
@@ -147,6 +163,10 @@ export async function importDatabaseFromJson(rawJson: string): Promise<{ counts:
       if (d.mindMapEdges.length) await db.mindMapEdges.bulkPut(d.mindMapEdges as never[]);
       if (d.notes.length) await db.notes.bulkPut(d.notes as never[]);
       if (d.readingItems.length) await db.readingItems.bulkPut(d.readingItems as never[]);
+      if (d.insightItems.length) await db.insightItems.bulkPut(d.insightItems as never[]);
+      if (d.activityLogs.length) await db.activityLogs.bulkPut(d.activityLogs as never[]);
+      if (d.customSections.length) await db.customSections.bulkPut(d.customSections as never[]);
+      if (d.sectionPrefs.length) await db.sectionPrefs.bulkPut(d.sectionPrefs as never[]);
       if (d.quickCaptureDraft?.length) await db.quickCaptureDraft.bulkPut(d.quickCaptureDraft as never[]);
     }
   );
@@ -159,6 +179,10 @@ export async function importDatabaseFromJson(rawJson: string): Promise<{ counts:
       goals: d.annualGoals.length,
       notes: d.notes.length,
       mindMaps: d.mindMaps.length,
+      readingItems: d.readingItems.length,
+      insightItems: d.insightItems.length,
+      activityLogs: d.activityLogs.length,
+      customSections: d.customSections.length,
     },
   };
 }

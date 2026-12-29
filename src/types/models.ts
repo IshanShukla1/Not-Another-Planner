@@ -1,4 +1,8 @@
-export type NavTab = 'today' | 'week' | 'year' | 'maps' | 'notes' | 'me';
+export type NavTab = 'today' | 'week' | 'year' | 'maps' | 'insights' | 'me';
+
+export type InsightsSubTab = 'overview' | 'sections' | 'notes' | 'custom';
+export type BuiltInSectionId = 'reading' | 'academics' | 'work' | 'fitness' | 'learning';
+export type ModuleTabId = 'overview' | 'workspace' | 'history' | 'notes';
 
 export type WeekStart = 0 | 1; // 0 = Sunday, 1 = Monday
 export type TimeFormat = '12h' | '24h';
@@ -281,10 +285,90 @@ export interface NoteItem {
   title: string;
   content: string;
   category: string;
+  sectionId?: string; // Optional link to built-in or custom INSIGHTS section
   pinned: boolean;
   archived: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export type InsightItemKind =
+  | 'subject'
+  | 'topic'
+  | 'assignment'
+  | 'resource'
+  | 'project'
+  | 'deliverable'
+  | 'milestone'
+  | 'skill';
+
+export type InsightItemStatus = 'planned' | 'active' | 'paused' | 'completed';
+
+export interface InsightItem {
+  id: string;
+  sectionId: string; // e.g. 'academics' | 'work' | 'learning' | custom section id
+  kind: InsightItemKind;
+  title: string;
+  parentId?: string; // e.g. topic/assignment -> subjectId, deliverable -> projectId
+  status: InsightItemStatus;
+  description?: string;
+  stage?: string; // flexible stage label for Learning & Skills (e.g. 'Exploring', 'Practising', 'Confident')
+  targetDate?: string; // YYYY-MM-DD optional
+  urlOrRef?: string; // optional link / book / resource reference
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type ActivityTrackerType =
+  | 'completion'
+  | 'duration'
+  | 'count'
+  | 'session'
+  | 'rating'
+  | 'journal';
+
+export interface CustomTrackerDef {
+  id: string;
+  label: string;
+  type: ActivityTrackerType;
+  unit?: string; // e.g. 'min', 'shots', 'reps', 'pages'
+  target?: number;
+}
+
+export interface CustomSection {
+  id: string;
+  name: string;
+  description: string;
+  icon: string; // curated lucide icon key
+  enabled: boolean;
+  archived: boolean;
+  trackers: CustomTrackerDef[];
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SectionPref {
+  id: BuiltInSectionId;
+  enabled: boolean;
+  updatedAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  sectionId: string; // built-in id or custom section id
+  itemId?: string; // optional linked subject/project/skill/assignment id
+  trackerId?: string; // optional linked custom tracker id
+  date: string; // YYYY-MM-DD
+  kind: ActivityTrackerType;
+  title: string;
+  durationMinutes?: number;
+  value?: number;
+  unit?: string;
+  rating?: number; // 1..5
+  completed?: boolean;
+  note?: string;
+  createdAt: string;
 }
 
 export interface QuickCaptureDraft {
