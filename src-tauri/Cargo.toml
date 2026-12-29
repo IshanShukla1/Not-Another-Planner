@@ -3,7 +3,7 @@ name = "not-another-planner"
 version = "1.0.0"
 description = "Personal life management, habit tracking, weekly scheduling, and mind-mapping workspace."
 authors = ["Not Another Planner"]
-license = ""
+license = "MIT"
 edition = "2021"
 
 [lib]
