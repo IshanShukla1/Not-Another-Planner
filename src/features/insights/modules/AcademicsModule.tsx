@@ -15,6 +15,7 @@ import { useToast } from '../../../components/ui/ToastProvider';
 import { ModuleShell } from '../shared/ModuleShell';
 import { SectionNotesPanel } from '../shared/SectionNotesPanel';
 import { DistributionBarChart, MetricAreaChart } from '../shared/TrendCharts';
+import { ArtAcademics } from '../../../components/art/Illustrations';
 
 interface AcademicsModuleProps {
   enabled: boolean;
@@ -127,9 +128,18 @@ export function AcademicsModule({ enabled, onToggleEnabled, onBack }: AcademicsM
     pushToast({ text: 'Removed item.', variant: 'default' });
   };
 
-  const removeLog = async (id: string) => {
+  const deleteLog = async (id: string) => {
+    const snap = await db.activityLogs.get(id);
     await db.activityLogs.delete(id);
-    pushToast({ text: 'Session deleted.', variant: 'default' });
+    if (snap) {
+      pushToast({
+        text: `Deleted "${snap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.activityLogs.put(snap);
+        },
+      });
+    }
   };
 
   const subjectName = (id?: string) => subjects.find((s) => s.id === id)?.title;
@@ -287,9 +297,12 @@ export function AcademicsModule({ enabled, onToggleEnabled, onBack }: AcademicsM
             <section className="nap-card p-5 space-y-3">
               <h3 className="nap-card-label">Subjects ({subjects.length})</h3>
               {subjects.length === 0 ? (
-                <p className="text-xs text-[var(--nap-text-muted)]">
-                  No subjects yet — add your first subject to organize topics and study sessions.
-                </p>
+                <div className="flex items-center gap-4 py-1">
+                  <ArtAcademics className="w-24 h-16 shrink-0 opacity-90" />
+                  <p className="text-xs text-[var(--nap-text-muted)]">
+                    No subjects yet — add your first subject to organize topics and study sessions.
+                  </p>
+                </div>
               ) : (
                 <div className="flex flex-wrap gap-2">
                   {subjects.map((s) => (
@@ -499,7 +512,7 @@ export function AcademicsModule({ enabled, onToggleEnabled, onBack }: AcademicsM
                       ) : null}
                       <button
                         type="button"
-                        onClick={() => void removeLog(l.id)}
+                        onClick={() => void deleteLog(l.id)}
                         className="text-[var(--nap-text-muted)] hover:text-[#EAB4BF] cursor-pointer"
                         aria-label="Delete study session"
                       >

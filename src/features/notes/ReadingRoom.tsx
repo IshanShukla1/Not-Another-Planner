@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { BookOpen, FileText, FlaskConical, Plus, Trash2, X } from 'lucide-react';
+import { BookOpen, FileText, FlaskConical, Plus, Trash2 } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import type { ReadingCollection, ReadingItem, ReadingStatus } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ModalDialog } from '../../components/ui/ModalDialog';
+import { ArtReadingRoom } from '../../components/art/Illustrations';
 
 const COLLECTIONS: Array<{
   id: ReadingCollection;
@@ -131,9 +133,18 @@ export function ReadingRoom() {
   };
 
   const deleteItem = async (id: string) => {
+    const snapshot = await db.readingItems.get(id);
     await db.readingItems.delete(id);
     setModalOpen(false);
-    pushToast({ text: 'Removed from Reading Room.', variant: 'default' });
+    if (snapshot) {
+      pushToast({
+        text: `Removed "${snapshot.title}" from Reading Room.`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.readingItems.put(snapshot);
+        },
+      });
+    }
   };
 
   return (
@@ -201,7 +212,8 @@ export function ReadingRoom() {
 
       {/* Items Grid */}
       {filtered.length === 0 ? (
-        <section className="nap-card p-10 text-center space-y-2">
+        <section className="nap-card p-10 flex flex-col items-center text-center gap-2.5">
+          <ArtReadingRoom className="w-32 h-22 opacity-90" />
           <div className="text-sm font-medium text-[var(--nap-text-secondary)]">{meta.emptyText}</div>
           <button
             type="button"
@@ -233,9 +245,15 @@ export function ReadingRoom() {
               </div>
 
               {item.topic && (
-                <span className="self-start rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[10px] text-[var(--nap-text-secondary)]">
+                <span className="self-start rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-[var(--nap-text-secondary)]">
                   {item.topic}
                 </span>
+              )}
+
+              {typeof item.pagesRead === 'number' && item.pagesRead > 0 && (
+                <div className="text-[11px] font-medium text-[var(--nap-accent-bright)] tabular-nums">
+                  {item.pagesRead} pages logged{item.totalPages ? ` / ${item.totalPages}` : ''}
+                </div>
               )}
 
               {item.notes && (
@@ -262,26 +280,12 @@ export function ReadingRoom() {
         </div>
       )}
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setModalOpen(false)}
-        >
-          <form
-            onSubmit={saveItem}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-white/20 bg-[var(--nap-bg-modal)] p-5 space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold uppercase">
-                {editing ? 'Edit Entry' : `Add to ${meta.label}`}
-              </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <ModalDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editing ? 'Edit Entry' : `Add to ${meta.label}`}
+      >
+        <form onSubmit={saveItem} className="space-y-3">
             <div>
               <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
               <input
@@ -359,8 +363,7 @@ export function ReadingRoom() {
               </div>
             </div>
           </form>
-        </div>
-      )}
+      </ModalDialog>
     </div>
   );
 }

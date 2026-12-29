@@ -14,6 +14,7 @@ import type { InsightItem, InsightItemStatus, ModuleTabId } from '../../../types
 import { useToast } from '../../../components/ui/ToastProvider';
 import { ModuleShell } from '../shared/ModuleShell';
 import { SectionNotesPanel } from '../shared/SectionNotesPanel';
+import { ArtWork } from '../../../components/art/Illustrations';
 import { DistributionBarChart, MetricAreaChart } from '../shared/TrendCharts';
 
 interface WorkModuleProps {
@@ -142,8 +143,17 @@ export function WorkModule({ enabled, onToggleEnabled, onBack }: WorkModuleProps
   };
 
   const removeLog = async (id: string) => {
+    const snap = await db.activityLogs.get(id);
     await db.activityLogs.delete(id);
-    pushToast({ text: 'Work session deleted.', variant: 'default' });
+    if (snap) {
+      pushToast({
+        text: `Deleted "${snap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.activityLogs.put(snap);
+        },
+      });
+    }
   };
 
   const projectName = (id?: string) => projects.find((p) => p.id === id)?.title;
@@ -261,9 +271,12 @@ export function WorkModule({ enabled, onToggleEnabled, onBack }: WorkModuleProps
             <section className="nap-card p-5 space-y-3">
               <h3 className="nap-card-label">Active & Saved Projects ({projects.length})</h3>
               {projects.length === 0 ? (
-                <p className="text-xs text-[var(--nap-text-muted)]">
-                  No projects yet — add a project to track milestones, deliverables, and hours.
-                </p>
+                <div className="flex items-center gap-4 py-1">
+                  <ArtWork className="w-24 h-16 shrink-0 opacity-90" />
+                  <p className="text-xs text-[var(--nap-text-muted)]">
+                    No projects yet — add a project to track milestones, deliverables, and hours.
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-2">
                   {projects.map((p) => {

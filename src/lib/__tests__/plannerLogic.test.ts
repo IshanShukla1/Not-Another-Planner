@@ -261,10 +261,11 @@ describe('dynamic time & day theme engine', () => {
     expect(new Set(FONT_PACK_LIST.map((f) => f.fontDisplay)).size).toBe(4);
     expect(FONT_PACK_LIST.filter((f) => f.isDefault).map((f) => f.id)).toEqual(['neo-classic']);
 
-    expect(GLASS_PRESETS.subtle.blurPx).toBeLessThan(GLASS_PRESETS.balanced.blurPx);
-    expect(GLASS_PRESETS.balanced.blurPx).toBeLessThan(GLASS_PRESETS.rich.blurPx);
-    expect(GLASS_PRESETS.subtle.glowMultiplier).toBeLessThan(GLASS_PRESETS.balanced.glowMultiplier);
-    expect(GLASS_PRESETS.balanced.glowMultiplier).toBeLessThan(GLASS_PRESETS.rich.glowMultiplier);
+    expect(GLASS_PRESETS.pure.blurPx).toBeLessThan(GLASS_PRESETS.liquid.blurPx);
+    expect(GLASS_PRESETS.liquid.blurPx).toBeLessThan(GLASS_PRESETS.subtle.blurPx);
+    expect(GLASS_PRESETS.subtle.blurPx).toBeLessThan(GLASS_PRESETS.rich.blurPx);
+    expect(GLASS_PRESETS.pure.specularAlpha).toBeGreaterThan(GLASS_PRESETS.liquid.specularAlpha);
+    expect(GLASS_PRESETS.subtle.glowMultiplier).toBeLessThan(GLASS_PRESETS.rich.glowMultiplier);
 
     expect(TIME_OF_DAY_INTENSITY_MULT.subtle).toBeLessThan(TIME_OF_DAY_INTENSITY_MULT.standard);
     expect(TIME_OF_DAY_INTENSITY_MULT.standard).toBeLessThan(TIME_OF_DAY_INTENSITY_MULT.pronounced);
@@ -303,7 +304,7 @@ describe('dynamic time & day theme engine', () => {
       appearance: {
         themeId: 'nonexistent' as unknown as 'emerald',
         fontPackId: 'unknown' as unknown as 'neo-classic',
-        glassIntensity: 'extreme' as unknown as 'balanced',
+        glassIntensity: 'extreme' as unknown as 'pure',
         timeOfDayEnabled: false,
         timeOfDayIntensity: 'max' as unknown as 'standard',
       },

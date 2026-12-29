@@ -160,11 +160,172 @@
   box-shadow:
     inset 0 1px 0 var(--nap-glass-specular),
     0 12px 32px -18px var(--nap-glass-shadow);
-  transition: border-color 220ms ease, box-shadow 300ms ease, background 420ms ease, backdrop-filter 320ms ease;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 300ms ease,
+    background 420ms ease,
+    backdrop-filter 320ms ease;
 }
 
 .nap-card:hover {
   border-color: var(--nap-card-border-hover);
+  box-shadow:
+    inset 0 1px 0 var(--nap-glass-specular),
+    0 16px 38px -18px var(--nap-glass-shadow),
+    0 0 24px -18px rgba(var(--nap-accent-rgb), 0.55);
+}
+
+/* Pure Glass: same clean optical background deformation as the upper bar, without chromatic aberration */
+[data-glass="pure"] .nap-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      transparent 55%
+    ),
+    linear-gradient(165deg, var(--nap-card-top) 0%, var(--nap-card-bottom) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: url(#nap-pure-glass-edge) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(3px) saturate(185%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 16px 40px -14px rgba(0, 0, 0, 0.62);
+}
+
+[data-glass="pure"] .nap-card:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 20px 48px -14px rgba(0, 0, 0, 0.72),
+    0 0 30px -14px rgba(var(--nap-accent-rgb), 0.55);
+}
+
+[data-glass="pure"] .nap-card-hero {
+  backdrop-filter: url(#nap-pure-glass-edge) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(3px) saturate(185%) brightness(1.06);
+  border-color: rgba(255, 255, 255, 0.30);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 0 46px -12px rgba(var(--nap-accent-rgb), 0.50),
+    0 20px 44px -14px rgba(0, 0, 0, 0.65);
+}
+
+[data-glass="pure"] .nap-header {
+  backdrop-filter: url(#nap-pure-glass-refract) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter: blur(3px) saturate(185%) brightness(1.06);
+  border-bottom-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+[data-glass="pure"] .nap-modal {
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 26%,
+      transparent 55%
+    ),
+    rgba(8, 14, 16, 0.62);
+  border-color: rgba(255, 255, 255, 0.26);
+  backdrop-filter: url(#nap-pure-glass-edge) saturate(180%) brightness(1.05);
+  -webkit-backdrop-filter: blur(5px) saturate(180%) brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.30),
+    0 26px 68px -14px rgba(0, 0, 0, 0.88);
+}
+
+/* Liquid Glass: crystal-clear Apple-inspired tablets with crisp specular edge reflections (not foggy) */
+[data-glass="liquid"] .nap-card {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.14) 0%,
+      rgba(255, 255, 255, 0.03) 24%,
+      transparent 48%,
+      rgba(255, 255, 255, 0.06) 100%
+    ),
+    linear-gradient(165deg, var(--nap-card-top) 0%, var(--nap-card-bottom) 100%);
+  border-color: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(5px) saturate(145%);
+  -webkit-backdrop-filter: blur(5px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.46),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    inset -1px 0 0 rgba(255, 255, 255, 0.09),
+    0 14px 36px -14px rgba(0, 0, 0, 0.65);
+}
+
+[data-glass="liquid"] .nap-card:hover {
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 1px 0 0 rgba(255, 255, 255, 0.30),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    0 18px 42px -14px rgba(0, 0, 0, 0.72),
+    0 0 28px -16px rgba(var(--nap-accent-rgb), 0.50);
+}
+
+[data-glass="liquid"] .nap-card-hero {
+  backdrop-filter: blur(6px) saturate(150%);
+  -webkit-backdrop-filter: blur(6px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    0 0 42px -14px rgba(var(--nap-accent-rgb), 0.42),
+    0 18px 40px -16px rgba(0, 0, 0, 0.65);
+}
+
+[data-glass="liquid"] .nap-header {
+  backdrop-filter: blur(7px) saturate(155%);
+  -webkit-backdrop-filter: blur(7px) saturate(155%);
+  border-bottom-color: rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+}
+
+[data-glass="liquid"] .nap-modal {
+  background:
+    linear-gradient(
+      140deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 30%,
+      transparent 60%
+    ),
+    rgba(10, 16, 18, 0.72);
+  border-color: rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 1px 0 0 rgba(255, 255, 255, 0.20),
+    0 24px 64px -16px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes nap-check-pop {
+  0% { transform: scale(0.76); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.nap-check-pop {
+  animation: nap-check-pop 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nap-check-pop {
+    animation: none;
+  }
+  .nap-card,
+  .nap-glow-btn {
+    transition: none;
+  }
 }
 
 @supports not (backdrop-filter: blur(1px)) {

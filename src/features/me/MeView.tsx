@@ -11,6 +11,7 @@ import { db } from '../../db/database';
 import { clearAllUserData } from '../../db/seedData';
 import { exportDatabaseToJson, importDatabaseFromJson } from '../../lib/backup';
 import type { TimePeriod } from '../../lib/themeEngine';
+import type { ProcessedWallpaper } from '../../lib/wallpaper';
 import type {
   AppearanceConfig,
   AppSettings,
@@ -32,6 +33,10 @@ interface MeViewProps {
   onApplyAppearance: (next: AppearanceConfig) => Promise<void>;
   onCancelAppearance: () => void;
   onReplayTutorial: () => void;
+  activeWallpaperUrl: string | null;
+  wallpaperMeta: { fileName: string; width: number; height: number; sizeBytes: number } | null;
+  hasDraftWallpaper: boolean;
+  onChangeDraftWallpaper: (next: ProcessedWallpaper | 'remove' | null) => void;
 }
 
 export function MeView({
@@ -44,6 +49,10 @@ export function MeView({
   onApplyAppearance,
   onCancelAppearance,
   onReplayTutorial,
+  activeWallpaperUrl,
+  wallpaperMeta,
+  hasDraftWallpaper,
+  onChangeDraftWallpaper,
 }: MeViewProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [confirmWipe, setConfirmWipe] = useState(false);
@@ -65,7 +74,12 @@ export function MeView({
       a.download = `not-another-planner-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      pushToast({ text: 'Exported full JSON backup.', variant: 'success' });
+      pushToast({
+        text: activeWallpaperUrl
+          ? 'Exported JSON backup. (Custom wallpaper image is stored locally and not bundled in JSON.)'
+          : 'Exported full JSON backup.',
+        variant: 'success',
+      });
     } catch {
       pushToast({ text: 'Could not export backup.', variant: 'error' });
     }
@@ -107,7 +121,7 @@ export function MeView({
                 {displayName}
               </h1>
               <span className="rounded-full border border-white/20 bg-black/25 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white/85">
-                v1.2.0
+                v1.3.5
               </span>
             </div>
             <p className="text-xs text-white/80 mt-0.5">
@@ -132,6 +146,10 @@ export function MeView({
         onChangePreviewPeriod={onChangePreviewPeriod}
         onApply={onApplyAppearance}
         onCancel={onCancelAppearance}
+        activeWallpaperUrl={activeWallpaperUrl}
+        wallpaperMeta={wallpaperMeta}
+        hasDraftWallpaper={hasDraftWallpaper}
+        onChangeDraftWallpaper={onChangeDraftWallpaper}
       />
 
       {/* Profile + Preferences & Targets */}

@@ -83,9 +83,19 @@ export function SectionNotesPanel({
   };
 
   const deleteNote = async (id: string) => {
+    const snapshot = await db.notes.get(id);
     await db.notes.delete(id);
     if (selectedId === id) setSelectedId(null);
-    pushToast({ text: 'Note deleted.', variant: 'default' });
+    if (snapshot) {
+      pushToast({
+        text: `Deleted note "${snapshot.title || 'Untitled'}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.notes.put(snapshot);
+          setSelectedId(snapshot.id);
+        },
+      });
+    }
   };
 
   return (

@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, ListTodo, Trash2 } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import type { TaskItem } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ArtCalmHorizon } from '../../components/art/Illustrations';
 
 interface TheListCardProps {
   items: TaskItem[];
@@ -50,7 +51,17 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
   };
 
   const deleteItem = async (id: string) => {
+    const snapshot = await db.tasks.get(id);
     await db.tasks.delete(id);
+    if (snapshot) {
+      pushToast({
+        text: `Deleted "${snapshot.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.tasks.put(snapshot);
+        },
+      });
+    }
   };
 
   return (
@@ -71,15 +82,16 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
           onChange={(e) => setInput(e.target.value)}
           placeholder="Add a thing with no time on it"
           aria-label="Add unscheduled task"
-          className="nap-pill-input w-full rounded-xl px-3 py-1.5 text-xs placeholder:text-[#5F786B]"
+          className="nap-pill-input w-full rounded-xl px-3 py-1.5 text-xs placeholder:text-[var(--nap-text-muted)]"
         />
       </form>
 
       <ul className="flex-1 space-y-0 overflow-y-auto pr-0.5">
         {sorted.length === 0 ? (
-          <li className="py-6 text-center">
-            <div className="text-xs font-medium text-[var(--nap-text-secondary)]">No tasks yet</div>
-            <div className="text-[11px] text-[var(--nap-text-muted)] mt-0.5">Add your first task above.</div>
+          <li className="py-5 flex flex-col items-center text-center gap-1.5">
+            <ArtCalmHorizon className="w-20 h-12 opacity-85" />
+            <div className="text-xs font-medium text-[var(--nap-text-secondary)]">No unscheduled tasks</div>
+            <div className="text-[11px] text-[var(--nap-text-muted)]">Capture ideas with no deadline above.</div>
           </li>
         ) : (
           sorted.map((item) => (
@@ -91,13 +103,13 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
                 type="button"
                 aria-label={`Toggle ${item.title}`}
                 onClick={() => void toggleItem(item)}
-                className={`flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full border cursor-pointer transition-all ${
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border cursor-pointer transition-all active:scale-90 ${
                   item.completed
-                    ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)]'
-                    : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
+                    ? 'nap-check-pop border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)]'
+                    : 'border-white/30 hover:border-[var(--nap-accent-bright)]'
                 }`}
               >
-                {item.completed && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                {item.completed && <Check className="h-3 w-3 stroke-[3]" />}
               </button>
               <span
                 className={`flex-1 truncate text-[13px] ${
@@ -106,7 +118,7 @@ export function TheListCard({ items, todayKey }: TheListCardProps) {
               >
                 {item.title}
               </span>
-              <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="flex items-center gap-1 opacity-60 sm:opacity-45 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                 {!item.completed && (
                   <button
                     type="button"

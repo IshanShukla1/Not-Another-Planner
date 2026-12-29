@@ -96,9 +96,11 @@ export interface DayAccentNote {
 export const DEFAULT_APPEARANCE_CONFIG: AppearanceConfig = {
   themeId: 'emerald',
   fontPackId: 'neo-classic',
-  glassIntensity: 'balanced',
+  glassIntensity: 'pure',
   timeOfDayEnabled: true,
   timeOfDayIntensity: 'standard',
+  wallpaperEnabled: false,
+  wallpaperVisibility: 'balanced',
 };
 
 export const APPEARANCE_THEMES: Record<AppearanceThemeId, AppearanceTheme> = {
@@ -420,19 +422,19 @@ export const GLASS_PRESETS: Record<GlassIntensity, GlassPreset> = {
     shadowAlpha: 0.65,
     glowMultiplier: 0.48,
   },
-  balanced: {
-    id: 'balanced',
-    name: 'Balanced',
-    description: 'Harmonious frosted depth, clear surfaces & moderate sheen.',
-    cardTopAlpha: 0.84,
-    cardBottomAlpha: 0.92,
-    headerAlpha: 0.84,
-    blurPx: 16,
-    borderAlpha: 0.18,
-    borderHoverAlpha: 0.30,
-    specularAlpha: 0.075,
-    shadowAlpha: 0.82,
-    glowMultiplier: 1.0,
+  pure: {
+    id: 'pure',
+    name: 'Pure Glass',
+    description: 'Vibrant glossy clear glass with strong optical edge refraction & prism rims.',
+    cardTopAlpha: 0.16,
+    cardBottomAlpha: 0.28,
+    headerAlpha: 0.24,
+    blurPx: 2,
+    borderAlpha: 0.42,
+    borderHoverAlpha: 0.68,
+    specularAlpha: 0.40,
+    shadowAlpha: 0.58,
+    glowMultiplier: 1.25,
   },
   rich: {
     id: 'rich',
@@ -448,12 +450,27 @@ export const GLASS_PRESETS: Record<GlassIntensity, GlassPreset> = {
     shadowAlpha: 0.94,
     glowMultiplier: 1.45,
   },
+  liquid: {
+    id: 'liquid',
+    name: 'Liquid Glass',
+    description: 'Crystal-clear Apple-inspired tablets with crisp edge reflections, not foggy.',
+    cardTopAlpha: 0.34,
+    cardBottomAlpha: 0.48,
+    headerAlpha: 0.42,
+    blurPx: 5,
+    borderAlpha: 0.36,
+    borderHoverAlpha: 0.56,
+    specularAlpha: 0.30,
+    shadowAlpha: 0.62,
+    glowMultiplier: 1.15,
+  },
 };
 
 export const GLASS_LIST: GlassPreset[] = [
   GLASS_PRESETS.subtle,
-  GLASS_PRESETS.balanced,
+  GLASS_PRESETS.pure,
   GLASS_PRESETS.rich,
+  GLASS_PRESETS.liquid,
 ];
 
 export const TIME_OF_DAY_PROFILES: Record<TimePeriod, TimeOfDayProfile> = {
@@ -536,6 +553,13 @@ export function getAppearanceConfig(settings?: Partial<AppSettings>): Appearance
         a.timeOfDayIntensity in TIME_OF_DAY_INTENSITY_MULT
           ? a.timeOfDayIntensity
           : DEFAULT_APPEARANCE_CONFIG.timeOfDayIntensity,
+      wallpaperEnabled: Boolean(a.wallpaperEnabled),
+      wallpaperVisibility:
+        a.wallpaperVisibility === 'subtle' ||
+        a.wallpaperVisibility === 'balanced' ||
+        a.wallpaperVisibility === 'visible'
+          ? a.wallpaperVisibility
+          : 'balanced',
     };
   }
   // Safe backward compatibility for v1.0.0 settings
@@ -551,7 +575,9 @@ export function isAppearanceEqual(a: AppearanceConfig, b: AppearanceConfig): boo
     a.fontPackId === b.fontPackId &&
     a.glassIntensity === b.glassIntensity &&
     a.timeOfDayEnabled === b.timeOfDayEnabled &&
-    a.timeOfDayIntensity === b.timeOfDayIntensity
+    a.timeOfDayIntensity === b.timeOfDayIntensity &&
+    Boolean(a.wallpaperEnabled) === Boolean(b.wallpaperEnabled) &&
+    (a.wallpaperVisibility ?? 'balanced') === (b.wallpaperVisibility ?? 'balanced')
   );
 }
 
@@ -573,11 +599,11 @@ export function resolveAppearance(
 ): ResolvedAppearance {
   const theme = APPEARANCE_THEMES[config.themeId] ?? APPEARANCE_THEMES.emerald;
   const fontPack = FONT_PACKS[config.fontPackId] ?? FONT_PACKS['neo-classic'];
-  const glass = GLASS_PRESETS[config.glassIntensity] ?? GLASS_PRESETS.balanced;
+  const glass = GLASS_PRESETS[config.glassIntensity] ?? GLASS_PRESETS.pure;
   const period = config.timeOfDayEnabled ? previewPeriod ?? getTimePeriod(date) : 'off';
   const periodProfile = period === 'off' ? null : TIME_OF_DAY_PROFILES[period];
   const dayInfo = DAY_ACCENTS[date.getDay()] ?? DAY_ACCENTS[1];
-  const signature = `${theme.id}_${fontPack.id}_${glass.id}_${period}_${config.timeOfDayIntensity}_${dayInfo.dow}`;
+  const signature = `${theme.id}_${fontPack.id}_${glass.id}_${period}_${config.timeOfDayIntensity}_${dayInfo.dow}_${config.wallpaperEnabled ? config.wallpaperVisibility ?? 'balanced' : 'nowp'}`;
 
   return { config, theme, fontPack, glass, period, periodProfile, dayInfo, signature };
 }

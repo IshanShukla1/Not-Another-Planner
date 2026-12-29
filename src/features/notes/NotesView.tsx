@@ -9,11 +9,14 @@ import {
   Plus,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import { getTodayKey } from '../../lib/dates';
+import { resolveSectionLabel } from '../../lib/insightsAnalytics';
 import type { NoteItem } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ArtNotes } from '../../components/art/Illustrations';
 import { ReadingRoom } from './ReadingRoom';
 
 const NOTE_CATEGORIES = ['All', 'Intentions', 'Reading', 'Routines', 'Travel', 'Work', 'Captured'];
@@ -33,6 +36,11 @@ export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
   const { pushToast } = useToast();
 
   const notes = useLiveQuery(() => db.notes.toArray(), []) ?? [];
+  const customSections = useLiveQuery(() => db.customSections.toArray(), []) ?? [];
+
+  // UX-15: Map internal section IDs (e.g. csec_abc123) to human-readable labels
+  const resolveSectionName = (sectionId?: string): string | null =>
+    resolveSectionLabel(sectionId, customSections);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -120,9 +128,19 @@ export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
   };
 
   const deleteNote = async (id: string) => {
+    const snapshot = await db.notes.get(id);
     await db.notes.delete(id);
     if (selectedId === id) setSelectedId(null);
-    pushToast({ text: 'Note deleted.', variant: 'default' });
+    if (snapshot) {
+      pushToast({
+        text: `Deleted note "${snapshot.title || 'Untitled'}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.notes.put(snapshot);
+          setSelectedId(snapshot.id);
+        },
+      });
+    }
   };
 
   return (
@@ -236,9 +254,46 @@ export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
             </button>
           </div>
 
+          {/* UX-15: Unified removable filter chips (Memos pattern) */}
+          {(search.trim() || category !== 'All' || showArchived) && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {search.trim() && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--nap-accent-bright)]/35 bg-[var(--nap-accent)]/12 px-2.5 py-0.5 text-[11px] font-medium text-[var(--nap-accent-bright)] cursor-pointer"
+                >
+                  Search: &ldquo;{search.trim()}&rdquo;
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {category !== 'All' && (
+                <button
+                  type="button"
+                  onClick={() => setCategory('All')}
+                  className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] text-[var(--nap-text-main)] cursor-pointer"
+                >
+                  {category}
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+              {showArchived && (
+                <button
+                  type="button"
+                  onClick={() => setShowArchived(false)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#EAB4BF]/35 bg-[#EAB4BF]/15 px-2.5 py-0.5 text-[11px] text-[#EAB4BF] cursor-pointer"
+                >
+                  Archived
+                  <X className="h-3 w-3" />
+                </button>
+              )}
+            </div>
+          )}
+
           <ul className="flex-1 space-y-1.5 overflow-y-auto pr-0.5">
             {filtered.length === 0 ? (
-              <li className="py-10 text-center space-y-1">
+              <li className="py-8 flex flex-col items-center text-center gap-2">
+                <ArtNotes className="w-24 h-16 opacity-85" />
                 <div className="text-xs font-medium text-[var(--nap-text-secondary)]">
                   {notes.length === 0 ? 'No notes yet' : 'No notes match your filter.'}
                 </div>
@@ -249,6 +304,7 @@ export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
             ) : (
               filtered.map((n) => {
                 const active = selectedNote?.id === n.id;
+                const readableSection = resolveSectionName(n.sectionId);
                 return (
                   <li key={n.id}>
                     <button
@@ -269,12 +325,12 @@ export function NotesView({ embeddedInInsights = false }: NotesViewProps = {}) {
                       <p className="mt-1 text-[11px] text-[var(--nap-text-secondary)] line-clamp-2">
                         {n.content || 'Empty note...'}
                       </p>
-                      <div className="mt-1.5 flex items-center justify-between gap-1 text-[10px] text-[var(--nap-text-muted)]">
+                      <div className="mt-1.5 flex items-center justify-between gap-1 text-[11px] text-[var(--nap-text-muted)]">
                         <span className="truncate">
                           {n.category}
-                          {n.sectionId ? ` · ${n.sectionId}` : ''}
+                          {readableSection ? ` · ${readableSection}` : ''}
                         </span>
-                        <span className="shrink-0">{n.updatedAt.slice(0, 10)}</span>
+                        <span className="shrink-0 tabular-nums">{n.updatedAt.slice(0, 10)}</span>
                       </div>
                     </button>
                   </li>

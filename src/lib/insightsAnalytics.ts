@@ -577,3 +577,20 @@ export function buildRecentActivityFeed(params: {
     .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
     .slice(0, params.limit ?? 14);
 }
+
+/**
+ * UX-15: Map internal section IDs (e.g. `csec_abc123` or built-in keys) to clean
+ * human-readable labels, gracefully hiding raw internal IDs if a section was removed.
+ */
+export function resolveSectionLabel(
+  sectionId: string | undefined,
+  customSections: Array<{ id: string; name: string }>
+): string | null {
+  if (!sectionId) return null;
+  const builtIn = BUILT_IN_SECTIONS.find((b) => b.id === sectionId);
+  if (builtIn) return builtIn.label;
+  const custom = customSections.find((c) => c.id === sectionId);
+  if (custom) return custom.name;
+  if (sectionId.startsWith('csec_')) return 'Custom Section';
+  return sectionId;
+}

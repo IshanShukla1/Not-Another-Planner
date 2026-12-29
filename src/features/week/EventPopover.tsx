@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { Check, Trash2, X } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Trash2 } from 'lucide-react';
 import { EVENT_CATEGORY_COLORS } from '../../db/seedData';
 import { formatMinutesInput, parseTimeInput } from '../../lib/dates';
 import type { CalendarEvent, EventCategory } from '../../types/models';
+import { ModalDialog } from '../../components/ui/ModalDialog';
 
 interface EventPopoverProps {
   event: CalendarEvent;
@@ -45,14 +46,6 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
   const [repeatDays, setRepeatDays] = useState<number[]>(event.repeatDays ?? []);
   const [completed, setCompleted] = useState(event.completed);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const toggleRepeat = (dow: number) => {
     setRepeatDays((prev) =>
       prev.includes(dow) ? prev.filter((d) => d !== dow) : [...prev, dow]
@@ -80,18 +73,15 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={isNew ? 'Create event' : 'Edit event'}
-      onClick={onClose}
+    <ModalDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={isNew ? 'New Event' : 'Edit Event'}
+      maxWidthClass="max-w-sm"
     >
-      <form
-        onSubmit={handleSubmit}
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-[#8EB49B]/30 bg-[#1B1F1C]/95 backdrop-blur-xl p-4 shadow-[0_24px_60px_rgba(0,0,0,0.85)] space-y-3"
-      >
+      <form onSubmit={handleSubmit} className="space-y-3">
         <div className="flex items-center gap-2">
           <input
             autoFocus
@@ -101,14 +91,6 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
             required
             className="nap-pill-input flex-1 rounded-xl px-3 py-2 text-sm font-semibold"
           />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close editor"
-            className="rounded-lg p-1.5 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
 
         <input
@@ -120,7 +102,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
 
         <div className="space-y-2.5 text-xs">
           <div className="flex items-center justify-between gap-3">
-            <label className="text-[#B8C6BC] font-medium">Starts on</label>
+            <label className="text-[var(--nap-text-secondary)] font-medium">Starts on</label>
             <input
               type="date"
               value={date}
@@ -130,7 +112,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[#B8C6BC] font-medium">All day</span>
+            <span className="text-[var(--nap-text-secondary)] font-medium">All day</span>
             <button
               type="button"
               role="switch"
@@ -141,8 +123,8 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
               }`}
             >
               <span
-                className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--nap-bg-canvas)] transition-transform ${
-                  allDay ? 'left-4.5' : 'left-0.5'
+                className={`absolute top-0.5 h-4 w-4 rounded-full transition-all ${
+                  allDay ? 'left-4.5 bg-[var(--nap-accent-ink)]' : 'left-0.5 bg-white/85'
                 }`}
               />
             </button>
@@ -151,7 +133,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           {!allDay && (
             <>
               <div className="flex items-center justify-between gap-3">
-                <label className="text-[#B8C6BC] font-medium">Starts</label>
+                <label className="text-[var(--nap-text-secondary)] font-medium">Starts</label>
                 <input
                   type="time"
                   value={startTime}
@@ -161,11 +143,11 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <label className="text-[#B8C6BC] font-medium">Length</label>
+                <label className="text-[var(--nap-text-secondary)] font-medium">Length</label>
                 <select
                   value={durationMinutes}
                   onChange={(e) => setDurationMinutes(Number(e.target.value))}
-                  className="nap-pill-input rounded-lg px-2.5 py-1.5 text-xs bg-[#0E1411]"
+                  className="nap-pill-input rounded-lg px-2.5 py-1.5 text-xs bg-[var(--nap-bg-deep)]"
                 >
                   {LENGTH_OPTIONS.map((mins) => (
                     <option key={mins} value={mins}>
@@ -183,7 +165,7 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
 
           {/* Category colors */}
           <div>
-            <div className="text-[#B8C6BC] font-medium mb-1.5">Category</div>
+            <div className="text-[var(--nap-text-secondary)] font-medium mb-1.5">Category</div>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((cat) => {
                 const active = category === cat.id;
@@ -212,8 +194,8 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           {/* Repeats every pills matching reference video */}
           <div className="flex items-center justify-between gap-2 pt-0.5">
             <div>
-              <div className="text-[#B8C6BC] font-medium">Repeats every</div>
-              <div className="text-[10px] text-[var(--nap-text-muted)]">tap a day to add or drop it</div>
+              <div className="text-[var(--nap-text-secondary)] font-medium">Repeats every</div>
+              <div className="text-[11px] text-[var(--nap-text-muted)]">tap a day to add or drop it</div>
             </div>
             <div className="flex items-center gap-1">
               {DAY_PILLS.map((dp) => {
@@ -285,6 +267,6 @@ export function EventPopover({ event, isNew, onSave, onDelete, onClose }: EventP
           )}
         </div>
       </form>
-    </div>
+    </ModalDialog>
   );
 }

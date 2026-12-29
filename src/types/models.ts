@@ -21,8 +21,9 @@ export type FontPackId =
   | 'modern-geometric'
   | 'editorial-calm'
   | 'precision-tech';
-export type GlassIntensity = 'subtle' | 'balanced' | 'rich';
+export type GlassIntensity = 'subtle' | 'pure' | 'rich' | 'liquid';
 export type TimeOfDayIntensity = 'subtle' | 'standard' | 'pronounced';
+export type WallpaperVisibility = 'subtle' | 'balanced' | 'visible';
 
 export interface AppearanceConfig {
   themeId: AppearanceThemeId;
@@ -30,6 +31,19 @@ export interface AppearanceConfig {
   glassIntensity: GlassIntensity;
   timeOfDayEnabled: boolean;
   timeOfDayIntensity: TimeOfDayIntensity;
+  wallpaperEnabled?: boolean;
+  wallpaperVisibility?: WallpaperVisibility;
+}
+
+export interface WallpaperAsset {
+  id: 'active';
+  blob: Blob;
+  mimeType: string;
+  fileName: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+  updatedAt: string;
 }
 
 export type EventCategory = 'focus' | 'health' | 'personal' | 'social' | 'routine' | 'other';
@@ -84,6 +98,7 @@ export interface Habit {
   recurrenceDays: number[]; // 0=Sun..6=Sat
   weeklyTarget?: number; // e.g. 4 for 4x/week habits
   nonPunitive?: boolean; // e.g. nutrition habits without punitive streak resets
+  isExerciseTracker?: boolean; // marks habit synchronized with MoveCard duration logging
   linkedGoalId?: string;
   archived: boolean;
   sortOrder: number;
@@ -130,6 +145,8 @@ export interface TaskItem {
   priority: TaskPriority;
   category: string;
   linkedGoalId?: string;
+  linkedEventId?: string; // optional link to calendarEvents single source of truth
+  linkedMapNodeId?: string; // optional back-link to MAPS node that spawned this task
   recurrencePattern?: 'once' | 'daily' | 'alternate' | 'weekly';
   recurrenceAnchorDate?: string; // YYYY-MM-DD start date (used for alternate/date ranges)
   recurrenceEndDate?: string; // YYYY-MM-DD optional end date
@@ -233,6 +250,8 @@ export interface ReadingItem {
   authorOrSource?: string;
   topic?: string;
   status: ReadingStatus;
+  pagesRead?: number; // optional synced progress from TODAY ReadingCard
+  totalPages?: number;
   notes: string;
   createdAt: string;
   updatedAt: string;
@@ -258,6 +277,8 @@ export interface MindMap {
   updatedAt: string;
 }
 
+export type MindMapNodeType = 'idea' | 'task' | 'goal' | 'note';
+
 export interface MindMapNode {
   id: string;
   mapId: string;
@@ -266,6 +287,10 @@ export interface MindMapNode {
   x: number;
   y: number;
   kind: 'root' | 'hub' | 'branch' | 'leaf';
+  nodeType?: MindMapNodeType; // v1.3.0 semantic node role (idea/task/goal/note)
+  linkedTaskId?: string; // optional link to actual db.tasks record
+  linkedGoalId?: string; // optional link to actual db.annualGoals record
+  note?: string; // contextual note body
   targetMapId?: string;
   parentId?: string;
   orderIndex?: number;

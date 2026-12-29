@@ -97,7 +97,7 @@ export function CheckInCard({ dateKey, mood, energy, onOpenHistory }: CheckInCar
                   }`}
                 >
                   <SignalBars level={m.value} active={active} />
-                  <span className="text-[9px] font-semibold leading-none">{m.label}</span>
+                  <span className="text-[10px] font-semibold leading-none">{m.label}</span>
                 </button>
               );
             })}
@@ -122,7 +122,7 @@ export function CheckInCard({ dateKey, mood, energy, onOpenHistory }: CheckInCar
                   }`}
                 >
                   <SignalBars level={e.value} active={active} />
-                  <span className="text-[9px] font-semibold leading-none">{e.label}</span>
+                  <span className="text-[10px] font-semibold leading-none">{e.label}</span>
                 </button>
               );
             })}

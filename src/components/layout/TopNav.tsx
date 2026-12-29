@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { format } from 'date-fns';
+import { motion } from 'motion/react';
 import {
   BarChart3,
   Calendar,
   Compass,
   GitFork,
+  Search,
   Sparkles,
   Sun,
   User,
@@ -19,6 +21,7 @@ interface TopNavProps {
   timeFormat: TimeFormat;
   ambientGlow: boolean;
   onToggleGlow: () => void;
+  onOpenCommandPalette?: () => void;
 }
 
 export function TopNav({
@@ -28,6 +31,7 @@ export function TopNav({
   timeFormat,
   ambientGlow,
   onToggleGlow,
+  onOpenCommandPalette,
 }: TopNavProps) {
   const [now, setNow] = useState<Date>(() => new Date());
 
@@ -83,21 +87,44 @@ export function TopNav({
                 data-tour={`nav-${item.id}`}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => onChangeTab(item.id)}
-                className={`flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                className={`relative flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   active
-                    ? 'nap-nav-active'
+                    ? 'text-[var(--nap-accent-ink)]'
                     : 'text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] hover:bg-white/5'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="nap-active-nav-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.78 }}
+                    className="nap-nav-active absolute inset-0 rounded-full -z-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                <span className="relative z-10">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Right live clock + date + glow toggle */}
+        {/* Right Quick Find + live clock + date + glow toggle */}
         <div className="order-2 sm:order-3 flex items-center gap-2.5">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              title="Quick Find (Ctrl+K)"
+              aria-label="Open Quick Find command palette"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent-bright)]/45 hover:text-[var(--nap-text-main)] cursor-pointer transition-colors"
+            >
+              <Search className="h-3 w-3" />
+              <span className="hidden md:inline">Find</span>
+              <kbd className="hidden lg:inline rounded bg-white/[0.07] px-1 py-0 text-[10px] text-[var(--nap-text-muted)]">
+                Ctrl K
+              </kbd>
+            </button>
+          )}
           <div className="text-right leading-tight tabular-nums">
             <div className="text-xs font-semibold text-[var(--nap-text-main)]">{formatClock(now, timeFormat)}</div>
             <div className="text-[11px] text-[var(--nap-text-secondary)]">{format(now, 'EEE MMM d')}</div>

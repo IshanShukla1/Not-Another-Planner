@@ -24,6 +24,7 @@ import type {
   StreakLog,
   StreakTracker,
   TaskItem,
+  WallpaperAsset,
   WaterLog,
 } from '../types/models';
 
@@ -53,6 +54,7 @@ export class PlannerDatabase extends Dexie {
   activityLogs!: Table<ActivityLog, string>;
   customSections!: Table<CustomSection, string>;
   sectionPrefs!: Table<SectionPref, string>;
+  wallpapers!: Table<WallpaperAsset, string>;
 
   constructor() {
     super('not_another_planner_db');
@@ -128,6 +130,35 @@ export class PlannerDatabase extends Dexie {
       activityLogs: 'id, sectionId, itemId, trackerId, date, kind, createdAt',
       customSections: 'id, enabled, archived, sortOrder, updatedAt',
       sectionPrefs: 'id',
+    });
+    // v4 (v1.3.1 Project EXPRESSION): strictly additive local wallpaper blob store
+    this.version(4).stores({
+      settings: 'id',
+      habits: 'id, archived, sortOrder',
+      habitCompletions: 'id, habitId, date, [habitId+date]',
+      streakTrackers: 'id, archived, sortOrder',
+      streakLogs: 'id, trackerId, date, [trackerId+date]',
+      tasks: 'id, bucket, date, completed, sortOrder',
+      calendarEvents: 'id, date, category',
+      waterLogs: 'date',
+      sleepLogs: 'date',
+      moveLogs: 'date',
+      readingLogs: 'date',
+      checkIns: 'date',
+      dailyLines: 'date',
+      annualGoals: 'id, year, category, completed, featured',
+      lifeWheelScores: 'id, year, key, sortOrder',
+      mindMaps: 'id, isHub, parentMapId',
+      mindMapNodes: 'id, mapId, kind, targetMapId',
+      mindMapEdges: 'id, mapId, source, target',
+      notes: 'id, category, sectionId, pinned, archived, updatedAt',
+      readingItems: 'id, collection, status, updatedAt',
+      quickCaptureDraft: 'id',
+      insightItems: 'id, sectionId, kind, status, updatedAt',
+      activityLogs: 'id, sectionId, itemId, trackerId, date, kind, createdAt',
+      customSections: 'id, enabled, archived, sortOrder, updatedAt',
+      sectionPrefs: 'id',
+      wallpapers: 'id',
     });
   }
 }

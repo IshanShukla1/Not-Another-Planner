@@ -15,6 +15,7 @@ import type { ModuleTabId } from '../../../types/models';
 import { ModuleShell } from '../shared/ModuleShell';
 import { SectionNotesPanel } from '../shared/SectionNotesPanel';
 import { DistributionBarChart, MetricAreaChart, OrdinalTrendChart } from '../shared/TrendCharts';
+import { ArtWellbeing } from '../../../components/art/Illustrations';
 
 interface FitnessWellbeingModuleProps {
   enabled: boolean;
@@ -298,8 +299,9 @@ export function FitnessWellbeingModule({
         <section className="nap-card p-5 space-y-3">
           <h3 className="nap-card-label">Daily Wellbeing Log</h3>
           {historyRows.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[var(--nap-text-muted)]">
-              No wellbeing records logged yet. Entries from Today automatically populate this history.
+            <div className="py-10 flex flex-col items-center gap-2 text-center text-xs text-[var(--nap-text-muted)]">
+              <ArtWellbeing className="h-14 w-16 opacity-80" />
+              <span>No wellbeing records logged yet. Entries from Today automatically populate this history.</span>
             </div>
           ) : (
             <div className="overflow-x-auto">

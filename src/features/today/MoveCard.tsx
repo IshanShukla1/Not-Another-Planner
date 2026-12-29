@@ -86,7 +86,7 @@ export function MoveCard({ dateKey, minutes, target, weeklySessions, weeklySessi
             <span className="font-display text-2xl font-bold text-[var(--nap-text-main)] tabular-nums">
               {minutes}
             </span>
-            <span className="text-[9px] uppercase tracking-wider text-[var(--nap-text-muted)]">min</span>
+            <span className="text-[10px] uppercase tracking-wider text-[var(--nap-text-muted)]">min</span>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, BookOpen } from 'lucide-react';
 import { db } from '../../db/database';
+import type { ReadingItem } from '../../types/models';
 
 interface ReadingCardProps {
   dateKey: string;
@@ -8,6 +9,7 @@ interface ReadingCardProps {
   pagesThisWeek: number;
   target: number;
   bookTitle: string;
+  activeBooks?: ReadingItem[];
   onOpenLibrary?: () => void;
 }
 
@@ -17,6 +19,7 @@ export function ReadingCard({
   pagesThisWeek,
   target,
   bookTitle,
+  activeBooks = [],
   onOpenLibrary,
 }: ReadingCardProps) {
   const [editingTitle, setEditingTitle] = useState(false);
@@ -25,8 +28,13 @@ export function ReadingCard({
   const pct = Math.min(100, Math.round((pagesToday / safeTarget) * 100));
   const remaining = Math.max(0, safeTarget - pagesToday);
 
+  const linkedBook = activeBooks.find(
+    (b) => b.title.trim().toLowerCase() === bookTitle.trim().toLowerCase()
+  );
+
   const adjustPages = async (delta: number) => {
     const next = Math.max(0, Math.min(500, pagesToday + delta));
+    const appliedDelta = next - pagesToday;
     await db.readingLogs.put({
       date: dateKey,
       pages: next,
@@ -34,6 +42,13 @@ export function ReadingCard({
       bookTitle,
       updatedAt: new Date().toISOString(),
     });
+    // UX-08: Sync delta straight into the linked Reading Room book record when matched
+    if (linkedBook && appliedDelta !== 0) {
+      await db.readingItems.update(linkedBook.id, {
+        pagesRead: Math.max(0, (linkedBook.pagesRead ?? 0) + appliedDelta),
+        updatedAt: new Date().toISOString(),
+      });
+    }
   };
 
   const commitTitle = async () => {
@@ -80,7 +95,37 @@ export function ReadingCard({
         </div>
 
         <div className="mt-2">
-          {editingTitle ? (
+          {activeBooks.length > 0 && !editingTitle ? (
+            <div className="flex items-center gap-1">
+              <select
+                aria-label="Current book from Reading Room"
+                value={linkedBook?.title ?? (bookTitle || activeBooks[0].title)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (next === '__custom__') {
+                    setTitleDraft(bookTitle);
+                    setEditingTitle(true);
+                    return;
+                  }
+                  void db.settings.update('default', {
+                    currentBookTitle: next,
+                    updatedAt: new Date().toISOString(),
+                  });
+                }}
+                className="nap-pill-input w-full rounded-lg px-2 py-1 text-xs bg-[var(--nap-bg-deep)] truncate"
+              >
+                {activeBooks.map((b) => (
+                  <option key={b.id} value={b.title}>
+                    {b.title}
+                  </option>
+                ))}
+                {!linkedBook && bookTitle && (
+                  <option value={bookTitle}>{bookTitle}</option>
+                )}
+                <option value="__custom__">+ Custom title...</option>
+              </select>
+            </div>
+          ) : editingTitle ? (
             <input
               autoFocus
               value={titleDraft}

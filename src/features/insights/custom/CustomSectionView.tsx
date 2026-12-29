@@ -88,8 +88,17 @@ export function CustomSectionView({
   };
 
   const removeLog = async (id: string) => {
+    const snap = await db.activityLogs.get(id);
     await db.activityLogs.delete(id);
-    pushToast({ text: 'Entry deleted.', variant: 'default' });
+    if (snap) {
+      pushToast({
+        text: `Deleted "${snap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.activityLogs.put(snap);
+        },
+      });
+    }
   };
 
   return (

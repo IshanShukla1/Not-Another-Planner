@@ -134,7 +134,7 @@ function DraggableEventBlock({
         onPointerDown={handleResizePointerDown}
         onClick={(e) => e.stopPropagation()}
         title="Drag to resize duration"
-        className="absolute bottom-0 left-2 right-2 h-1.5 cursor-ns-resize opacity-0 group-hover:opacity-100 bg-white/30 rounded-t"
+        className="absolute bottom-0 left-2 right-2 h-2 cursor-ns-resize opacity-45 sm:opacity-35 sm:group-hover:opacity-100 sm:focus-within:opacity-100 bg-white/35 rounded-t transition-opacity"
       />
     </div>
   );
@@ -491,7 +491,7 @@ export function WeekView({ settings }: WeekViewProps) {
             {/* All-Day Event Banner Row (Board exam period, rest windows, multi-day milestones) */}
             {(data?.events ?? []).some((ev) => ev.allDay && weekKeys.some((dk) => isEventOnDate(ev, dk))) && (
               <div className="grid grid-cols-[54px_repeat(7,minmax(0,1fr))] border-b border-white/[0.08] bg-black/20">
-                <div className="pr-2 py-1.5 text-right text-[9px] font-bold uppercase tracking-wider text-[var(--nap-text-muted)]">
+                <div className="pr-2 py-1.5 text-right text-[10px] font-bold uppercase tracking-wider text-[var(--nap-text-muted)]">
                   All day
                 </div>
                 {weekKeys.map((dk) => {

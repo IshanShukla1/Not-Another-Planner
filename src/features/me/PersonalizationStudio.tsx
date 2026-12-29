@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   Clock,
+  Image as ImageIcon,
   Layers,
   Palette,
   RotateCcw,
   Sparkles,
+  Trash2,
   Type,
+  Upload,
   X,
 } from 'lucide-react';
 import {
@@ -19,6 +22,12 @@ import {
   isAppearanceEqual,
   type TimePeriod,
 } from '../../lib/themeEngine';
+import {
+  WALLPAPER_VISIBILITY_LIST,
+  formatBytesCompact,
+  processWallpaperFile,
+  type ProcessedWallpaper,
+} from '../../lib/wallpaper';
 import type {
   AppearanceConfig,
   TimeOfDayIntensity,
@@ -34,6 +43,10 @@ interface PersonalizationStudioProps {
   onChangePreviewPeriod: (period: TimePeriod | null) => void;
   onApply: (next: AppearanceConfig) => Promise<void>;
   onCancel: () => void;
+  activeWallpaperUrl: string | null;
+  wallpaperMeta: { fileName: string; width: number; height: number; sizeBytes: number } | null;
+  hasDraftWallpaper: boolean;
+  onChangeDraftWallpaper: (next: ProcessedWallpaper | 'remove' | null) => void;
 }
 
 const PERIOD_ORDER: TimePeriod[] = ['morning', 'afternoon', 'evening', 'night'];
@@ -51,15 +64,61 @@ export function PersonalizationStudio({
   onChangePreviewPeriod,
   onApply,
   onCancel,
+  activeWallpaperUrl,
+  wallpaperMeta,
+  hasDraftWallpaper,
+  onChangeDraftWallpaper,
 }: PersonalizationStudioProps) {
   const [confirmReset, setConfirmReset] = useState(false);
+  const [wpBusy, setWpBusy] = useState(false);
+  const [wpError, setWpError] = useState<string | null>(null);
+  const wpInputRef = useRef<HTMLInputElement | null>(null);
   const { pushToast } = useToast();
 
   const current = draftAppearance ?? savedAppearance;
-  const isDirty = draftAppearance !== null && !isAppearanceEqual(draftAppearance, savedAppearance);
-  const isDefault = isAppearanceEqual(current, DEFAULT_APPEARANCE_CONFIG);
+  const isDirty =
+    hasDraftWallpaper ||
+    (draftAppearance !== null && !isAppearanceEqual(draftAppearance, savedAppearance));
+  const isDefault =
+    !activeWallpaperUrl && !hasDraftWallpaper && isAppearanceEqual(current, DEFAULT_APPEARANCE_CONFIG);
   const livePeriod = getTimePeriod(new Date());
   const activePeriod = previewPeriod ?? livePeriod;
+
+  const handleWallpaperPick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setWpError(null);
+    setWpBusy(true);
+    try {
+      const processed = await processWallpaperFile(file);
+      onChangeDraftWallpaper(processed);
+      onChangeDraft({
+        ...current,
+        wallpaperEnabled: true,
+        wallpaperVisibility: current.wallpaperVisibility ?? 'balanced',
+      });
+      pushToast({
+        text: `Previewing wallpaper "${processed.fileName}". Click Apply to save.`,
+        variant: 'success',
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Could not load that image.';
+      setWpError(msg);
+      pushToast({ text: msg, variant: 'error' });
+    } finally {
+      setWpBusy(false);
+    }
+  };
+
+  const handleRemoveWallpaper = () => {
+    setWpError(null);
+    onChangeDraftWallpaper('remove');
+    onChangeDraft({
+      ...current,
+      wallpaperEnabled: false,
+    });
+  };
 
   const update = (patch: Partial<AppearanceConfig>) => {
     const next: AppearanceConfig = { ...current, ...patch };
@@ -82,7 +141,9 @@ export function PersonalizationStudio({
 
   const handleReset = async () => {
     setConfirmReset(false);
-    await onApply({ ...DEFAULT_APPEARANCE_CONFIG });
+    setWpError(null);
+    onChangeDraftWallpaper('remove');
+    await onApply({ ...DEFAULT_APPEARANCE_CONFIG, wallpaperEnabled: false, wallpaperVisibility: 'balanced' });
     pushToast({ text: 'Restored original default appearance.', variant: 'success' });
   };
 
@@ -276,9 +337,11 @@ export function PersonalizationStudio({
             <span className="text-[11px] text-[var(--nap-text-muted)]">Coordinated translucency</span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-2 gap-2">
             {GLASS_LIST.map((g) => {
               const active = current.glassIntensity === g.id;
+              const isLiquid = g.id === 'liquid';
+              const isPure = g.id === 'pure';
               return (
                 <button
                   key={g.id}
@@ -299,10 +362,27 @@ export function PersonalizationStudio({
                   <div
                     className="mb-2.5 h-10 rounded-xl border p-2 flex items-center justify-between"
                     style={{
-                      backgroundColor: `rgba(255, 255, 255, ${0.03 + (1 - g.cardTopAlpha) * 0.25})`,
-                      borderColor: `rgba(255, 255, 255, ${g.borderAlpha + 0.08})`,
-                      backdropFilter: `blur(${g.blurPx}px)`,
-                      boxShadow: `inset 0 1px 0 rgba(255,255,255,${g.specularAlpha + 0.08})`,
+                      background: isPure
+                        ? 'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(165,235,255,0.08) 38%, rgba(255,185,235,0.08) 72%, rgba(255,255,255,0.14) 100%)'
+                        : isLiquid
+                          ? 'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.04) 40%, rgba(255,255,255,0.08) 100%)'
+                          : undefined,
+                      backgroundColor: isPure
+                        ? 'rgba(255, 255, 255, 0.03)'
+                        : isLiquid
+                          ? 'rgba(255, 255, 255, 0.04)'
+                          : `rgba(255, 255, 255, ${0.03 + (1 - g.cardTopAlpha) * 0.25})`,
+                      borderColor: isPure
+                        ? 'rgba(255, 255, 255, 0.52)'
+                        : isLiquid
+                          ? 'rgba(255, 255, 255, 0.42)'
+                          : `rgba(255, 255, 255, ${g.borderAlpha + 0.08})`,
+                      backdropFilter: isPure ? 'blur(2px) saturate(185%)' : `blur(${g.blurPx}px)`,
+                      boxShadow: isPure
+                        ? 'inset 0 1.5px 0 rgba(255,255,255,0.88), inset 1.5px 0 0 rgba(165,235,255,0.52), inset -1.5px 0 0 rgba(255,185,235,0.42), inset 0 -1px 0 rgba(255,255,255,0.24)'
+                        : isLiquid
+                          ? 'inset 0 1px 0 rgba(255,255,255,0.68), inset 1px 0 0 rgba(255,255,255,0.34), inset 0 -1px 0 rgba(255,255,255,0.16)'
+                          : `inset 0 1px 0 rgba(255,255,255,${g.specularAlpha + 0.08})`,
                     }}
                   >
                     <span className="h-1.5 w-8 rounded-full bg-white/55" />
@@ -423,6 +503,122 @@ export function PersonalizationStudio({
                   Use live time
                 </button>
               )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 5. Custom Local Wallpaper */}
+      <div className="space-y-3 border-t border-white/[0.08] pt-5">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="nap-card-label">
+            <ImageIcon className="h-3.5 w-3.5 text-[var(--nap-accent-bright)]" />
+            Wallpaper
+          </div>
+          <span className="text-[11px] text-[var(--nap-text-muted)]">
+            Stored locally · JPG, PNG, WebP · dark glass preserved
+          </span>
+        </div>
+
+        <input
+          ref={wpInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => void handleWallpaperPick(e)}
+          className="sr-only"
+          aria-label="Upload custom wallpaper image"
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 rounded-2xl border border-white/10 bg-black/25 p-4">
+          <div className="md:col-span-5">
+            <div className="relative h-32 w-full overflow-hidden rounded-xl border border-white/12 bg-[var(--nap-bg-deep)] flex items-center justify-center">
+              {activeWallpaperUrl ? (
+                <>
+                  <img
+                    src={activeWallpaperUrl}
+                    alt="Selected wallpaper preview"
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+                  <span className="absolute bottom-2 left-2.5 right-2.5 truncate text-[11px] font-medium text-white/90">
+                    {wallpaperMeta?.fileName ?? 'Custom wallpaper'}
+                  </span>
+                </>
+              ) : (
+                <div className="text-center space-y-1 px-4">
+                  <ImageIcon className="h-5 w-5 mx-auto text-[var(--nap-text-muted)]" />
+                  <div className="text-[11px] text-[var(--nap-text-muted)]">
+                    Original dark atmospheric canvas
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="md:col-span-7 flex flex-col justify-between gap-3">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={wpBusy}
+                  onClick={() => wpInputRef.current?.click()}
+                  className="nap-glow-btn inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs cursor-pointer disabled:opacity-50"
+                >
+                  <Upload className="h-3.5 w-3.5" />
+                  {activeWallpaperUrl ? 'Replace Wallpaper' : 'Upload Wallpaper'}
+                </button>
+                {activeWallpaperUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveWallpaper}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-[var(--nap-text-secondary)] hover:border-[#EAB4BF]/45 hover:text-[#EAB4BF] cursor-pointer transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Restore Original Background
+                  </button>
+                )}
+              </div>
+              {wallpaperMeta && (
+                <p className="text-[11px] text-[var(--nap-text-muted)] tabular-nums">
+                  {wallpaperMeta.width}×{wallpaperMeta.height}px · {formatBytesCompact(wallpaperMeta.sizeBytes)}
+                </p>
+              )}
+              {wpError && (
+                <p className="text-[11px] text-[#FF94A8]">{wpError}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--nap-text-muted)]">
+                Visibility (preserves contrast)
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {WALLPAPER_VISIBILITY_LIST.map((preset) => {
+                  const selected = (current.wallpaperVisibility ?? 'balanced') === preset.id;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      disabled={!activeWallpaperUrl}
+                      aria-pressed={selected}
+                      onClick={() =>
+                        update({
+                          wallpaperEnabled: true,
+                          wallpaperVisibility: preset.id,
+                        })
+                      }
+                      className={`rounded-xl border px-2.5 py-2 text-left transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                        selected
+                          ? 'border-[var(--nap-accent-bright)]/65 bg-[var(--nap-accent)]/15'
+                          : 'border-white/10 bg-black/25 hover:border-white/25'
+                      }`}
+                    >
+                      <div className="text-xs font-semibold text-[var(--nap-text-main)]">{preset.label}</div>
+                      <div className="text-[10px] text-[var(--nap-text-muted)] line-clamp-1">{preset.description}</div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

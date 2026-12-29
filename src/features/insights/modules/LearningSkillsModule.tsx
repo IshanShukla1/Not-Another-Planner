@@ -14,6 +14,7 @@ import type { InsightItem, InsightItemStatus, ModuleTabId } from '../../../types
 import { useToast } from '../../../components/ui/ToastProvider';
 import { ModuleShell } from '../shared/ModuleShell';
 import { SectionNotesPanel } from '../shared/SectionNotesPanel';
+import { ArtLearning } from '../../../components/art/Illustrations';
 import { DistributionBarChart, MetricAreaChart } from '../shared/TrendCharts';
 
 interface LearningSkillsModuleProps {
@@ -145,8 +146,17 @@ export function LearningSkillsModule({
   };
 
   const removeLog = async (id: string) => {
+    const snap = await db.activityLogs.get(id);
     await db.activityLogs.delete(id);
-    pushToast({ text: 'Practice session deleted.', variant: 'default' });
+    if (snap) {
+      pushToast({
+        text: `Deleted "${snap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.activityLogs.put(snap);
+        },
+      });
+    }
   };
 
   const skillName = (id?: string) => skills.find((s) => s.id === id)?.title;
@@ -263,9 +273,12 @@ export function LearningSkillsModule({
             <section className="nap-card p-5 space-y-3">
               <h3 className="nap-card-label">Skills in Development ({skills.length})</h3>
               {skills.length === 0 ? (
-                <p className="text-xs text-[var(--nap-text-muted)]">
-                  Add any skill you are developing — each uses your own stage notes rather than a rigid uniform scale.
-                </p>
+                <div className="flex items-center gap-4 py-1">
+                  <ArtLearning className="w-24 h-16 shrink-0 opacity-90" />
+                  <p className="text-xs text-[var(--nap-text-muted)]">
+                    Add any skill you are developing — each uses your own stage notes rather than a rigid uniform scale.
+                  </p>
+                </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {skills.map((s) => (

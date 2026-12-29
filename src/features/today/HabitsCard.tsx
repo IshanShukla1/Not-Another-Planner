@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Archive, Check, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { Archive, Check, Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import { getHabitStreak, getWeeklyHabitCount } from '../../lib/analytics';
 import { getLastNDays } from '../../lib/dates';
 import type { Habit, HabitCompletion } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ModalDialog } from '../../components/ui/ModalDialog';
 
 interface HabitsCardProps {
   habits: Habit[];
@@ -106,10 +107,21 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
   };
 
   const deleteHabit = async (id: string) => {
+    const habitSnap = await db.habits.get(id);
+    const compSnap = await db.habitCompletions.where('habitId').equals(id).toArray();
     await db.habitCompletions.where('habitId').equals(id).delete();
     await db.habits.delete(id);
     setModalOpen(false);
-    pushToast({ text: 'Habit deleted.', variant: 'default' });
+    if (habitSnap) {
+      pushToast({
+        text: `Deleted habit "${habitSnap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.habits.put(habitSnap);
+          if (compSnap.length) await db.habitCompletions.bulkPut(compSnap);
+        },
+      });
+    }
   };
 
   const toggleDay = (d: number) => {
@@ -170,10 +182,10 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   type="button"
                   aria-label={`Toggle habit ${habit.title}`}
                   onClick={() => void toggleCompletion(habit.id, todayKey)}
-                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                  className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
                     done
-                      ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.65)]'
-                      : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
+                      ? 'nap-check-pop border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.65)]'
+                      : 'border-white/30 hover:border-[var(--nap-accent-bright)]'
                   }`}
                 >
                   {done && <Check className="h-3 w-3 stroke-[3]" />}
@@ -195,7 +207,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   </span>
                 )}
                 {habit.nonPunitive && (
-                  <span className="hidden sm:inline rounded-full bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-[var(--nap-text-muted)] shrink-0">
+                  <span className="hidden sm:inline rounded-full bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-[var(--nap-text-muted)] shrink-0">
                     flexible
                   </span>
                 )}
@@ -214,11 +226,11 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                         className={`rounded-full transition-all cursor-pointer ${
                           isToday
                             ? completedDay
-                              ? 'h-2.5 w-2.5 bg-[#F0FFF3] ring-2 ring-[var(--nap-accent)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.8)]'
-                              : 'h-2.5 w-2.5 border border-[#C6E4CE]/85 bg-transparent hover:border-[var(--nap-accent-bright)]'
+                              ? 'h-2.5 w-2.5 bg-[var(--nap-accent-soft)] ring-2 ring-[var(--nap-accent)] shadow-[0_0_8px_rgba(var(--nap-accent-rgb),0.8)]'
+                              : 'h-2.5 w-2.5 border border-white/40 bg-transparent hover:border-[var(--nap-accent-bright)]'
                             : completedDay
                               ? 'h-1.5 w-1.5 bg-[var(--nap-accent-bright)]'
-                              : 'h-1.5 w-1.5 bg-[#466052]/65 hover:bg-[#6E937E]'
+                              : 'h-1.5 w-1.5 bg-white/20 hover:bg-[var(--nap-accent)]/60'
                         }`}
                       />
                     );
@@ -233,7 +245,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
                   type="button"
                   onClick={() => openEdit(habit)}
                   aria-label={`Edit ${habit.title}`}
-                  className="opacity-0 group-hover:opacity-100 rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-opacity hidden sm:inline-flex"
+                  className="inline-flex opacity-60 sm:opacity-45 sm:group-hover:opacity-100 sm:focus-within:opacity-100 rounded p-1 text-[var(--nap-text-muted)] hover:text-[var(--nap-accent-bright)] cursor-pointer transition-opacity"
                 >
                   <Pencil className="h-3 w-3" />
                 </button>
@@ -243,26 +255,12 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
         )}
       </ul>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setModalOpen(false)}
-        >
-          <form
-            onSubmit={saveHabit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 shadow-2xl space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold uppercase tracking-wide">
-                {editing ? 'Edit Habit' : 'New Habit'}
-              </h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] hover:text-white cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <ModalDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title={editing ? 'Edit Habit' : 'New Habit'}
+      >
+        <form onSubmit={saveHabit} className="space-y-3">
             <div>
               <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Name</label>
               <input
@@ -350,8 +348,7 @@ export function HabitsCard({ habits, completions, todayKey, weekKeys }: HabitsCa
               </div>
             </div>
           </form>
-        </div>
-      )}
+      </ModalDialog>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   BarChart3,
@@ -116,14 +117,22 @@ export function InsightsView({ settings, routeIntent }: InsightsViewProps) {
                   if (t.id !== 'sections') setActiveBuiltIn(null);
                   if (t.id !== 'custom') setActiveCustomId(null);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold whitespace-nowrap cursor-pointer transition-all ${
+                className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-semibold whitespace-nowrap cursor-pointer transition-colors ${
                   active
-                    ? 'nap-nav-active'
+                    ? 'text-[var(--nap-accent-ink)]'
                     : 'text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)]'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{t.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="nap-insights-tab-pill"
+                    transition={{ type: 'spring', stiffness: 460, damping: 32, mass: 0.78 }}
+                    className="nap-nav-active absolute inset-0 rounded-full -z-0"
+                    aria-hidden="true"
+                  />
+                )}
+                <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                <span className="relative z-10">{t.label}</span>
               </button>
             );
           })}
@@ -267,7 +276,7 @@ export function InsightsView({ settings, routeIntent }: InsightsViewProps) {
           />
         ) : (
           <CustomSectionsManager
-            sections={customSections.filter((c) => !c.archived)}
+            sections={customSections}
             onOpenSection={(id) => setActiveCustomId(id)}
           />
         )

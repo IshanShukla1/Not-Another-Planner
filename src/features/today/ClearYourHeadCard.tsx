@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Mic, Plus } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import { EVENT_CATEGORY_COLORS } from '../../db/seedData';
 import { parseQuickText } from '../../lib/nlpParser';
-import { formatMinutesInput } from '../../lib/dates';
 import { useToast } from '../../components/ui/ToastProvider';
 
 interface ClearYourHeadCardProps {
@@ -17,6 +16,13 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
   const [text, setText] = useState(initialText);
   const [listening, setListening] = useState(false);
   const { pushToast } = useToast();
+
+  // UX-12: Feature-detect SpeechRecognition cleanly (hidden when unsupported, e.g., Tauri WebView2)
+  const speechSupported = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const w = window as unknown as Record<string, unknown>;
+    return Boolean(w.SpeechRecognition || w.webkitSpeechRecognition);
+  }, []);
 
   useEffect(() => {
     setText(initialText);
@@ -69,23 +75,8 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
           createdAt: nowIso,
           updatedAt: nowIso,
         });
-        // If it falls today, also mirror into Today's Plan for seamless visibility
-        if (parsed.date === todayKey || (parsed.repeatDays && parsed.repeatDays.includes(new Date().getDay()))) {
-          await db.tasks.add({
-            id: createId('tsk'),
-            title: parsed.title,
-            description: parsed.repeatDays?.length ? `${parsed.durationMinutes ?? 60} min · repeats` : `${parsed.durationMinutes ?? 60} min`,
-            bucket: 'plan',
-            date: todayKey,
-            time: formatMinutesInput(parsed.startMinutes ?? 9 * 60),
-            durationMinutes: parsed.durationMinutes ?? 60,
-            priority: 'medium',
-            category: 'Scheduled',
-            completed: false,
-            sortOrder: Date.now() % 10000,
-            createdAt: nowIso,
-          });
-        }
+        // UX-01: Single source of truth — do NOT duplicate timed events into db.tasks.
+        // Today's Plan reads live calendarEvents directly so completion & edits always stay in sync.
         eventsAdded += 1;
       } else if (parsed.kind === 'note') {
         await db.notes.add({
@@ -177,30 +168,32 @@ export function ClearYourHeadCard({ initialText, todayKey }: ClearYourHeadCardPr
         onChange={(e) => void persistDraft(e.target.value)}
         placeholder={'dentist tue 4pm\ngym every mon wed fri 7am\nbuy flowers'}
         aria-label="Clear your head quick capture"
-        className="nap-pill-input w-full flex-1 resize-none rounded-xl px-3 py-2 text-xs sm:text-[13px] leading-relaxed placeholder:text-[#5B7467] min-h-[76px]"
+        className="nap-pill-input w-full flex-1 resize-none rounded-xl px-3 py-2 text-xs sm:text-[13px] leading-relaxed placeholder:text-[var(--nap-text-muted)] min-h-[76px]"
       />
 
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <button
-            type="button"
-            onClick={handleVoice}
-            title="Dictate thought"
-            aria-label="Dictate thought"
-            className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all cursor-pointer ${
-              listening
-                ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)]/30 text-[var(--nap-text-main)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.6)]'
-                : 'border-white/12 bg-white/5 text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] hover:border-[var(--nap-accent)]/35'
-            }`}
-          >
-            <Mic className="h-3.5 w-3.5" />
-          </button>
+          {speechSupported && (
+            <button
+              type="button"
+              onClick={handleVoice}
+              title="Dictate thought"
+              aria-label="Dictate thought"
+              className={`flex h-7 w-7 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                listening
+                  ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)]/30 text-[var(--nap-text-main)] shadow-[0_0_12px_rgba(var(--nap-accent-rgb),0.6)]'
+                  : 'border-white/12 bg-white/5 text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] hover:border-[var(--nap-accent)]/35'
+              }`}
+            >
+              <Mic className="h-3.5 w-3.5" />
+            </button>
+          )}
           {EXAMPLE_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => void persistDraft(text ? `${text.trimEnd()}\n${chip}` : chip)}
-              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent)]/35 hover:text-[#E5F3E9] cursor-pointer transition-colors"
+              className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-[var(--nap-text-secondary)] hover:border-[var(--nap-accent)]/35 hover:text-[var(--nap-text-main)] cursor-pointer transition-colors"
             >
               {chip}
             </button>

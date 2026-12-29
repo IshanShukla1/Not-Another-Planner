@@ -429,3 +429,22 @@ export function computeGoalProgress(goal: AnnualGoal): number {
   }
   return Math.max(0, Math.min(100, Math.round(goal.progress)));
 }
+
+/**
+ * UX-01: Hide legacy mirrored "Scheduled" TaskItems when an identical CalendarEvent
+ * already exists for that day, without mutating or deleting historical records.
+ */
+export function filterLegacyMirroredTasks(
+  tasks: TaskItem[],
+  events: Array<{ title: string }>
+): TaskItem[] {
+  const eventTitleSet = new Set(events.map((ev) => ev.title.trim().toLowerCase()));
+  return tasks.filter(
+    (t) =>
+      !(
+        t.category === 'Scheduled' &&
+        t.time &&
+        eventTitleSet.has(t.title.trim().toLowerCase())
+      )
+  );
+}

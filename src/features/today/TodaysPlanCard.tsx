@@ -2,52 +2,85 @@ import { useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
+  Calendar,
   Check,
   Clock,
   Pencil,
   Trash2,
-  X,
 } from 'lucide-react';
 import { db, createId } from '../../db/database';
+import { filterLegacyMirroredTasks } from '../../lib/analytics';
 import { parseQuickText } from '../../lib/nlpParser';
-import { formatMinutesInput, formatTimeString, parseTimeInput } from '../../lib/dates';
-import type { TaskItem, TaskPriority, TimeFormat } from '../../types/models';
+import { formatMinutes, formatMinutesInput, formatTimeString, parseTimeInput } from '../../lib/dates';
+import type { CalendarEvent, TaskItem, TaskPriority, TimeFormat } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ModalDialog } from '../../components/ui/ModalDialog';
+import { ArtCalmHorizon } from '../../components/art/Illustrations';
 
 interface TodaysPlanCardProps {
   tasks: TaskItem[];
+  todayEvents?: CalendarEvent[];
   upcomingBoardTasks?: TaskItem[];
   todayKey: string;
   timeFormat: TimeFormat;
 }
 
-function getBucketLabel(time?: string): 'MORNING' | 'AFTERNOON' | 'EVENING' {
-  if (!time) return 'MORNING';
-  const mins = parseTimeInput(time);
-  if (mins < 12 * 60) return 'MORNING';
-  if (mins < 17 * 60) return 'AFTERNOON';
-  return 'EVENING';
-}
-
-export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeFormat }: TodaysPlanCardProps) {
+export function TodaysPlanCard({
+  tasks,
+  todayEvents = [],
+  upcomingBoardTasks = [],
+  todayKey,
+  timeFormat,
+}: TodaysPlanCardProps) {
   const [input, setInput] = useState('');
   const [editing, setEditing] = useState<TaskItem | null>(null);
   const { pushToast } = useToast();
 
-  const sorted = [...tasks].sort((a, b) => {
+  // Deduplicate legacy mirrored tasks when an identical calendar event already exists for today
+  const visibleTasks = filterLegacyMirroredTasks(tasks, todayEvents);
+
+  const sorted = [...visibleTasks].sort((a, b) => {
     if (a.time && b.time) return parseTimeInput(a.time) - parseTimeInput(b.time);
     if (a.time) return -1;
     if (b.time) return 1;
     return a.sortOrder - b.sortOrder;
   });
 
-  const doneCount = sorted.filter((t) => t.completed).length;
+  type UnifiedEntry =
+    | { kind: 'task'; sortMins: number; task: TaskItem }
+    | { kind: 'event'; sortMins: number; event: CalendarEvent };
 
-  const grouped: Array<{ label: 'MORNING' | 'AFTERNOON' | 'EVENING'; items: TaskItem[] }> = (
+  const unifiedEntries: UnifiedEntry[] = [
+    ...sorted.map((task) => ({
+      kind: 'task' as const,
+      sortMins: task.time ? parseTimeInput(task.time) : 0,
+      task,
+    })),
+    ...todayEvents
+      .filter((e) => !e.allDay)
+      .map((event) => ({
+        kind: 'event' as const,
+        sortMins: event.startMinutes,
+        event,
+      })),
+  ].sort((a, b) => a.sortMins - b.sortMins);
+
+  const doneCount =
+    sorted.filter((t) => t.completed).length +
+    todayEvents.filter((e) => !e.allDay && e.completed).length;
+  const totalCount = unifiedEntries.length;
+
+  const bucketOfMins = (mins: number): 'MORNING' | 'AFTERNOON' | 'EVENING' => {
+    if (mins < 12 * 60) return 'MORNING';
+    if (mins < 17 * 60) return 'AFTERNOON';
+    return 'EVENING';
+  };
+
+  const grouped: Array<{ label: 'MORNING' | 'AFTERNOON' | 'EVENING'; items: UnifiedEntry[] }> = (
     [
-      { label: 'MORNING' as const, items: sorted.filter((t) => getBucketLabel(t.time) === 'MORNING') },
-      { label: 'AFTERNOON' as const, items: sorted.filter((t) => getBucketLabel(t.time) === 'AFTERNOON') },
-      { label: 'EVENING' as const, items: sorted.filter((t) => getBucketLabel(t.time) === 'EVENING') },
+      { label: 'MORNING' as const, items: unifiedEntries.filter((e) => bucketOfMins(e.sortMins) === 'MORNING') },
+      { label: 'AFTERNOON' as const, items: unifiedEntries.filter((e) => bucketOfMins(e.sortMins) === 'AFTERNOON') },
+      { label: 'EVENING' as const, items: unifiedEntries.filter((e) => bucketOfMins(e.sortMins) === 'EVENING') },
     ]
   ).filter((g) => g.items.length > 0);
 
@@ -102,9 +135,36 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
   };
 
   const deleteTask = async (id: string) => {
+    const snapshot = await db.tasks.get(id);
     await db.tasks.delete(id);
     if (editing?.id === id) setEditing(null);
-    pushToast({ text: 'Task removed.', variant: 'default' });
+    if (snapshot) {
+      pushToast({
+        text: `Deleted "${snapshot.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.tasks.put(snapshot);
+        },
+      });
+    }
+  };
+
+  const toggleEvent = async (ev: CalendarEvent) => {
+    await db.calendarEvents.update(ev.id, {
+      completed: !ev.completed,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  const deleteEvent = async (ev: CalendarEvent) => {
+    await db.calendarEvents.delete(ev.id);
+    pushToast({
+      text: `Deleted event "${ev.title}".`,
+      variant: 'undo',
+      onUndo: async () => {
+        await db.calendarEvents.put(ev);
+      },
+    });
   };
 
   return (
@@ -117,24 +177,78 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
           Today&apos;s Plan
         </div>
         <span className="text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums">
-          {doneCount} of {sorted.length}
+          {doneCount} of {totalCount}
         </span>
       </div>
 
       <div className="flex-1 space-y-3 overflow-y-auto pr-0.5">
         {grouped.length === 0 ? (
-          <div className="flex h-28 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 text-center px-4 gap-1">
-            <p className="text-xs font-medium text-[var(--nap-text-secondary)]">No tasks scheduled for today</p>
+          <div className="flex py-6 flex-col items-center justify-center rounded-xl border border-dashed border-white/10 text-center px-4 gap-1.5">
+            <ArtCalmHorizon className="w-24 h-14 opacity-90" />
+            <p className="text-xs font-medium text-[var(--nap-text-secondary)]">No tasks or events scheduled today</p>
             <p className="text-[11px] text-[var(--nap-text-muted)]">Add your first task below — task-based, no fixed hours required.</p>
           </div>
         ) : (
           grouped.map((group) => (
             <div key={group.label}>
-              <div className="mb-1.5 text-[10px] font-bold tracking-[0.14em] text-[#7A9687]">
+              <div className="mb-1.5 text-[11px] font-bold tracking-[0.12em] text-[var(--nap-text-muted)]">
                 {group.label}
               </div>
               <ul className="space-y-1">
-                {group.items.map((task) => (
+                {group.items.map((entry) => {
+                  if (entry.kind === 'event') {
+                    const ev = entry.event;
+                    return (
+                      <li
+                        key={`ev_${ev.id}`}
+                        className="group flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-white/[0.04] transition-colors"
+                      >
+                        <span className="w-[54px] shrink-0 pt-0.5 text-[11px] font-medium text-[var(--nap-text-secondary)] tabular-nums">
+                          {formatMinutes(ev.startMinutes, timeFormat)}
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div
+                            className={`text-[13px] font-semibold leading-snug ${
+                              ev.completed ? 'line-through text-[var(--nap-text-muted)]' : 'text-[var(--nap-text-main)]'
+                            }`}
+                          >
+                            {ev.title}
+                          </div>
+                          <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--nap-text-muted)]">
+                            <Calendar className="h-3 w-3 shrink-0 text-[var(--nap-accent-bright)]/75" />
+                            <span className="truncate">
+                              {ev.durationMinutes} min{ev.repeatDays.length ? ' · repeats' : ''}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => void deleteEvent(ev)}
+                          aria-label={`Delete event ${ev.title}`}
+                          className="opacity-55 sm:opacity-45 sm:group-hover:opacity-100 sm:focus-within:opacity-100 rounded p-1 text-[var(--nap-text-muted)] hover:text-[#EAB4BF] cursor-pointer transition-opacity"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+
+                        <button
+                          type="button"
+                          aria-label={`Toggle event ${ev.title}`}
+                          onClick={() => void toggleEvent(ev)}
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
+                            ev.completed
+                              ? 'nap-check-pop border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_10px_rgba(var(--nap-accent-rgb),0.5)]'
+                              : 'border-white/30 hover:border-[var(--nap-accent-bright)]'
+                          }`}
+                        >
+                          {ev.completed && <Check className="h-3 w-3 stroke-[3]" />}
+                        </button>
+                      </li>
+                    );
+                  }
+
+                  const task = entry.task;
+                  return (
                   <li
                     key={task.id}
                     className="group flex items-start gap-2.5 rounded-xl px-2 py-2 hover:bg-white/[0.04] transition-colors"
@@ -145,13 +259,13 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                     <div className="min-w-0 flex-1">
                       <div
                         className={`text-[13px] font-semibold leading-snug ${
-                          task.completed ? 'line-through text-[#6E897B]' : 'text-[var(--nap-text-main)]'
+                          task.completed ? 'line-through text-[var(--nap-text-muted)]' : 'text-[var(--nap-text-main)]'
                         }`}
                       >
                         {task.title}
                       </div>
                       {(task.description || task.priority === 'high') && (
-                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[#7B9788]">
+                        <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-[var(--nap-text-muted)]">
                           {task.priority === 'high' && (
                             <span className="h-1.5 w-1.5 rounded-full bg-[var(--nap-accent-bright)]" title="High priority" />
                           )}
@@ -160,7 +274,7 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                       )}
                     </div>
 
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 opacity-55 sm:opacity-45 sm:group-hover:opacity-100 sm:focus-within:opacity-100 transition-opacity">
                       <button
                         type="button"
                         onClick={() => void moveOrder(task, -1)}
@@ -191,16 +305,17 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
                       type="button"
                       aria-label={`Toggle ${task.title}`}
                       onClick={() => void toggleTask(task)}
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all cursor-pointer ${
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all active:scale-90 cursor-pointer ${
                         task.completed
-                          ? 'border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_10px_rgba(var(--nap-accent-rgb),0.5)]'
-                          : 'border-[#8AA797]/55 hover:border-[var(--nap-accent-bright)]'
+                          ? 'nap-check-pop border-[var(--nap-accent-bright)] bg-[var(--nap-accent)] text-[var(--nap-accent-ink)] shadow-[0_0_10px_rgba(var(--nap-accent-rgb),0.5)]'
+                          : 'border-white/30 hover:border-[var(--nap-accent-bright)]'
                       }`}
                     >
                       {task.completed && <Check className="h-3 w-3 stroke-[3]" />}
                     </button>
                   </li>
-                ))}
+                );
+                })}
               </ul>
             </div>
           ))
@@ -245,33 +360,20 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
           onChange={(e) => setInput(e.target.value)}
           placeholder="Add to today: lunch with Sam 1pm"
           aria-label="Add task to today's plan"
-          className="nap-pill-input w-full rounded-xl px-3.5 py-2 text-xs placeholder:text-[#60796C]"
+          className="nap-pill-input w-full rounded-xl px-3.5 py-2 text-xs placeholder:text-[var(--nap-text-muted)]"
         />
       </form>
 
-      {/* Edit Task Modal */}
-      {editing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setEditing(null)}
-        >
-          <form
-            onSubmit={saveEdit}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 shadow-2xl space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold uppercase tracking-wide">Edit Task</h3>
-              <button
-                type="button"
-                onClick={() => setEditing(null)}
-                className="rounded-lg p-1 text-[var(--nap-text-secondary)] hover:text-white cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Edit Task Modal (accessible Radix focus-trapped dialog) */}
+      <ModalDialog
+        open={Boolean(editing)}
+        onOpenChange={(next) => {
+          if (!next) setEditing(null);
+        }}
+        title="Edit Task"
+      >
+        {editing && (
+          <form onSubmit={saveEdit} className="space-y-3">
             <div>
               <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
               <input
@@ -354,8 +456,8 @@ export function TodaysPlanCard({ tasks, upcomingBoardTasks = [], todayKey, timeF
               </div>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </ModalDialog>
     </section>
   );
 }

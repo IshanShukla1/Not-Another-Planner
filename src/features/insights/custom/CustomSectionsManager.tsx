@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { ChevronRight, Plus, Trash2, X } from 'lucide-react';
+import { Archive, ChevronRight, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { db, createId } from '../../../db/database';
 import { CUSTOM_ICON_KEYS, TRACKER_TEMPLATES } from '../../../lib/insightsAnalytics';
 import type { ActivityTrackerType, CustomSection, CustomTrackerDef } from '../../../types/models';
 import { ConfirmDialog } from '../../../components/ui/ConfirmDialog';
+import { ModalDialog } from '../../../components/ui/ModalDialog';
 import { useToast } from '../../../components/ui/ToastProvider';
+import { ArtMindMap } from '../../../components/art/Illustrations';
 import { resolveSectionIcon } from '../shared/sectionIcons';
 
 interface CustomSectionsManagerProps {
@@ -17,6 +19,7 @@ export function CustomSectionsManager({
   onOpenSection,
 }: CustomSectionsManagerProps) {
   const [wizardOpen, setWizardOpen] = useState(false);
+  const [showArchived, setShowArchived] = useState(false);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [icon, setIcon] = useState<string>('camera');
@@ -84,13 +87,37 @@ export function CustomSectionsManager({
     });
   };
 
+  const toggleArchive = async (section: CustomSection) => {
+    const nextArchived = !section.archived;
+    await db.customSections.update(section.id, {
+      archived: nextArchived,
+      enabled: nextArchived ? false : true,
+      updatedAt: new Date().toISOString(),
+    });
+    pushToast({
+      text: nextArchived
+        ? `Archived "${section.name}". All historical logs are preserved.`
+        : `Restored "${section.name}".`,
+      variant: 'success',
+    });
+  };
+
   const confirmDelete = async () => {
     if (!deleteTarget) return;
-    await db.customSections.delete(deleteTarget.id);
-    // Keep historical logs intact or let user remove them manually; here we delete section definition only
+    const snap = deleteTarget;
+    await db.customSections.delete(snap.id);
     setDeleteTarget(null);
-    pushToast({ text: 'Custom section removed.', variant: 'default' });
+    pushToast({
+      text: `Removed "${snap.name}".`,
+      variant: 'undo',
+      onUndo: async () => {
+        await db.customSections.put(snap);
+      },
+    });
   };
+
+  const visibleSections = sections.filter((s) => (showArchived ? s.archived : !s.archived));
+  const archivedCount = sections.filter((s) => s.archived).length;
 
   return (
     <div className="space-y-3">
@@ -103,36 +130,55 @@ export function CustomSectionsManager({
             Build tailored spaces (Photography, Music, Coding, Journaling...) with automatic history, charts, and notes.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setWizardOpen(true)}
-          className="nap-glow-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs cursor-pointer"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Create Your Own Section
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {archivedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowArchived((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                showArchived
+                  ? 'border-[#EAB4BF]/40 bg-[#EAB4BF]/15 text-[#EAB4BF]'
+                  : 'border-white/12 bg-white/[0.04] text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)]'
+              }`}
+            >
+              <Archive className="h-3.5 w-3.5" />
+              {showArchived ? 'Showing Archived' : `Archived (${archivedCount})`}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setWizardOpen(true)}
+            className="nap-glow-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs cursor-pointer"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Create Your Own Section
+          </button>
+        </div>
       </section>
 
-      {sections.length === 0 ? (
-        <section className="nap-card p-10 text-center space-y-3">
+      {visibleSections.length === 0 ? (
+        <section className="nap-card p-10 flex flex-col items-center text-center gap-3">
+          <ArtMindMap className="w-32 h-22 opacity-85" />
           <div className="text-sm font-medium text-[var(--nap-text-secondary)]">
-            No custom sections yet.
+            {showArchived ? 'No archived sections.' : 'No custom sections yet.'}
           </div>
           <p className="mx-auto max-w-md text-xs text-[var(--nap-text-muted)]">
             Pick a name, an icon, and tracking templates like sessions, counts, durations, ratings, or journal entries — charts are generated automatically from your logs.
           </p>
-          <button
-            type="button"
-            onClick={() => setWizardOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[var(--nap-text-main)] hover:border-white/25 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Create your first section
-          </button>
+          {!showArchived && (
+            <button
+              type="button"
+              onClick={() => setWizardOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-[var(--nap-text-main)] hover:border-white/25 cursor-pointer"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Create your first section
+            </button>
+          )}
         </section>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {sections.map((sec) => {
+          {visibleSections.map((sec) => {
             const Icon = resolveSectionIcon(sec.icon);
             return (
               <div key={sec.id} className="nap-card p-5 flex flex-col gap-3">
@@ -180,23 +226,44 @@ export function CustomSectionsManager({
                   ))}
                 </div>
 
-                <div className="mt-auto pt-2 border-t border-white/[0.07] flex items-center justify-between">
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(sec)}
-                    className="inline-flex items-center gap-1 text-[11px] text-[var(--nap-text-muted)] hover:text-[#EAB4BF] cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Delete
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onOpenSection(sec.id)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[var(--nap-accent)]/15 border border-[var(--nap-accent-bright)]/35 px-3 py-1 text-xs font-semibold text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/25 cursor-pointer"
-                  >
-                    Open
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </button>
+                <div className="mt-auto pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void toggleArchive(sec)}
+                      className="inline-flex items-center gap-1 text-[11px] text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] cursor-pointer"
+                    >
+                      {sec.archived ? (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Restore
+                        </>
+                      ) : (
+                        <>
+                          <Archive className="h-3.5 w-3.5" />
+                          Archive
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(sec)}
+                      className="inline-flex items-center gap-1 text-[11px] text-[var(--nap-text-muted)] hover:text-[#EAB4BF] cursor-pointer"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                      Delete
+                    </button>
+                  </div>
+                  {!sec.archived && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenSection(sec.id)}
+                      className="inline-flex items-center gap-1 rounded-full bg-[var(--nap-accent)]/15 border border-[var(--nap-accent-bright)]/35 px-3 py-1 text-xs font-semibold text-[var(--nap-accent-bright)] hover:bg-[var(--nap-accent)]/25 cursor-pointer"
+                    >
+                      Open
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -204,32 +271,16 @@ export function CustomSectionsManager({
         </div>
       )}
 
-      {/* Creation Wizard Modal */}
-      {wizardOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto"
-          role="dialog"
-          aria-modal="true"
-          onClick={resetWizard}
-        >
-          <form
-            onSubmit={handleCreate}
-            onClick={(e) => e.stopPropagation()}
-            className="nap-modal w-full max-w-xl rounded-2xl p-5 sm:p-6 space-y-4 my-auto"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-[var(--nap-text-main)]">
-                Create Your Own Section
-              </h3>
-              <button
-                type="button"
-                onClick={resetWizard}
-                aria-label="Close modal"
-                className="text-[var(--nap-text-secondary)] hover:text-[var(--nap-text-main)] cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Creation Wizard Modal (accessible Radix focus-trapped dialog) */}
+      <ModalDialog
+        open={wizardOpen}
+        onOpenChange={(next) => {
+          if (!next) resetWizard();
+        }}
+        title="Create Your Own Section"
+        maxWidthClass="max-w-xl"
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -367,8 +418,7 @@ export function CustomSectionsManager({
               </button>
             </div>
           </form>
-        </div>
-      )}
+      </ModalDialog>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

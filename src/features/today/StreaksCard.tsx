@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Flame, Plus, Trash2, X } from 'lucide-react';
+import { Flame, Plus, Trash2 } from 'lucide-react';
 import { db, createId } from '../../db/database';
 import { computeStreakStats } from '../../lib/analytics';
 import type { StreakLog, StreakTracker } from '../../types/models';
 import { useToast } from '../../components/ui/ToastProvider';
+import { ModalDialog } from '../../components/ui/ModalDialog';
 
 interface StreaksCardProps {
   trackers: StreakTracker[];
@@ -69,10 +70,23 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
   };
 
   const deleteTracker = async (id: string) => {
+    const trackerSnap = await db.streakTrackers.get(id);
+    const logsSnap = await db.streakLogs.where('trackerId').equals(id).toArray();
     await db.streakLogs.where('trackerId').equals(id).delete();
     await db.streakTrackers.delete(id);
     setHistoryTracker(null);
-    pushToast({ text: 'Streak tracker removed.', variant: 'default' });
+    if (trackerSnap) {
+      pushToast({
+        text: `Removed "${trackerSnap.title}".`,
+        variant: 'undo',
+        onUndo: async () => {
+          await db.streakTrackers.put(trackerSnap);
+          if (logsSnap.length) await db.streakLogs.bulkPut(logsSnap);
+        },
+      });
+    } else {
+      pushToast({ text: 'Streak tracker removed.', variant: 'default' });
+    }
   };
 
   return (
@@ -129,7 +143,7 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                   >
                     {stats.currentStreak}
                   </div>
-                  <div className="text-[9px] text-[var(--nap-text-muted)] uppercase tracking-wider">days</div>
+                  <div className="text-[10px] text-[var(--nap-text-muted)] uppercase tracking-wider">days</div>
                 </button>
 
                 <div className="min-w-0 flex-1">
@@ -169,7 +183,7 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                   >
                     {slippedToday ? 'Clean' : 'Slipped'}
                   </button>
-                  <span className="text-[9px] text-[var(--nap-text-muted)] tabular-nums">
+                  <span className="text-[10px] text-[var(--nap-text-muted)] tabular-nums">
                     best {stats.bestStreak}
                   </span>
                 </div>
@@ -179,87 +193,66 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
         })}
       </ul>
 
-      {modalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setModalOpen(false)}
-        >
-          <form
-            onSubmit={addTracker}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold uppercase">New Streak</h3>
-              <button type="button" onClick={() => setModalOpen(false)} className="text-[var(--nap-text-secondary)] cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
+      <ModalDialog
+        open={modalOpen}
+        onOpenChange={setModalOpen}
+        title="New Streak"
+      >
+        <form onSubmit={addTracker} className="space-y-3">
+          <div>
+            <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
+            <input
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="e.g., No caffeine after 2pm"
+              className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm"
+              required
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Type</label>
+              <select
+                value={newKind}
+                onChange={(e) => setNewKind(e.target.value as 'reduce' | 'build')}
+                className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
+              >
+                <option value="reduce">Reduce / Quit</option>
+                <option value="build">Build Habit</option>
+              </select>
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Title</label>
+              <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Goal (days)</label>
               <input
-                value={newTitle}
-                onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="e.g., No caffeine after 2pm"
+                type="number"
+                min={3}
+                max={365}
+                value={newMilestone}
+                onChange={(e) => setNewMilestone(Number(e.target.value))}
                 className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm"
-                required
               />
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Type</label>
-                <select
-                  value={newKind}
-                  onChange={(e) => setNewKind(e.target.value as 'reduce' | 'build')}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm bg-[var(--nap-bg-deep)]"
-                >
-                  <option value="reduce">Reduce / Quit</option>
-                  <option value="build">Build Habit</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-[11px] uppercase tracking-wider text-[var(--nap-text-secondary)]">Goal (days)</label>
-                <input
-                  type="number"
-                  min={3}
-                  max={365}
-                  value={newMilestone}
-                  onChange={(e) => setNewMilestone(Number(e.target.value))}
-                  className="nap-pill-input mt-1 w-full rounded-xl px-3 py-2 text-sm"
-                />
-              </div>
-            </div>
-            <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[var(--nap-text-main)] cursor-pointer">
-                Cancel
-              </button>
-              <button type="submit" className="nap-glow-btn rounded-xl px-4 py-2 text-xs cursor-pointer">
-                Create
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <button type="button" onClick={() => setModalOpen(false)} className="rounded-xl border border-white/10 px-4 py-2 text-xs text-[var(--nap-text-main)] cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" className="nap-glow-btn rounded-xl px-4 py-2 text-xs cursor-pointer">
+              Create
+            </button>
+          </div>
+        </form>
+      </ModalDialog>
 
-      {historyTracker && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setHistoryTracker(null)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-[var(--nap-accent)]/25 bg-[var(--nap-bg-modal)] p-5 space-y-3"
-          >
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-xl font-bold uppercase">{historyTracker.title}</h3>
-              <button type="button" onClick={() => setHistoryTracker(null)} className="text-[var(--nap-text-secondary)] cursor-pointer">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      <ModalDialog
+        open={Boolean(historyTracker)}
+        onOpenChange={(open) => {
+          if (!open) setHistoryTracker(null);
+        }}
+        title={historyTracker?.title ?? 'Streak history'}
+      >
+        {historyTracker && (
+          <div className="space-y-3">
             {(() => {
               const s = computeStreakStats(historyTracker, logs, todayKey);
               const tLogs = logs.filter((l) => l.trackerId === historyTracker.id).sort((a, b) => b.date.localeCompare(a.date));
@@ -268,15 +261,15 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
                       <div className="font-display text-2xl font-bold text-[var(--nap-accent-bright)]">{s.currentStreak}</div>
-                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Current</div>
+                      <div className="text-[11px] uppercase text-[var(--nap-text-muted)]">Current</div>
                     </div>
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
                       <div className="font-display text-2xl font-bold text-[var(--nap-text-main)]">{s.bestStreak}</div>
-                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Best</div>
+                      <div className="text-[11px] uppercase text-[var(--nap-text-muted)]">Best</div>
                     </div>
                     <div className="rounded-xl bg-white/[0.04] p-2.5">
                       <div className="font-display text-2xl font-bold text-[var(--nap-text-main)]">{s.daysSinceStart}</div>
-                      <div className="text-[10px] uppercase text-[var(--nap-text-muted)]">Tracked</div>
+                      <div className="text-[11px] uppercase text-[var(--nap-text-muted)]">Tracked</div>
                     </div>
                   </div>
                   <div className="text-xs text-[var(--nap-text-secondary)]">
@@ -317,8 +310,8 @@ export function StreaksCard({ trackers, logs, todayKey }: StreaksCardProps) {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDialog>
     </section>
   );
 }
