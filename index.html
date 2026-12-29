@@ -5,6 +5,19 @@
     <link rel="icon" type="image/png" href="/app-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>NOT ANOTHER PLANNER</title>
+    <!-- Kept outside Tailwind/lightningcss so SVG backdrop-filter refraction URLs are never stripped -->
+    <style id="nap-pure-glass-filters">
+      [data-glass="pure"] .nap-header {
+        backdrop-filter: url(#nap-pure-glass-refract) saturate(185%) brightness(1.06) !important;
+      }
+      [data-glass="pure"] .nap-card,
+      [data-glass="pure"] .nap-card-hero {
+        backdrop-filter: url(#nap-pure-glass-edge) saturate(185%) brightness(1.06) !important;
+      }
+      [data-glass="pure"] .nap-modal {
+        backdrop-filter: url(#nap-pure-glass-edge) saturate(180%) brightness(1.05) !important;
+      }
+    </style>
   </head>
   <body class="antialiased">
     <div id="root"></div>
